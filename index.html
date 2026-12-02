@@ -1352,7 +1352,7 @@
         scroll-behavior: auto !important;
       }
     }
-  .day-illustration{display:none;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--rounded-lg);border:1px solid var(--outline-variant);margin:0 0 .75rem}.day-illustration.is-loaded:not([hidden]){display:block}.day-illustration-secondary{margin:.75rem 0}
+  .day-illustration{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--rounded-lg);border:1px solid var(--outline-variant);margin:0 0 .75rem}.day-illustration[hidden]{display:none}.day-illustration-secondary{margin:.75rem 0}
 </style>
 </head>
 <body>
@@ -3598,14 +3598,14 @@
 
       container.innerHTML = filtered.map(d => `
         <article class="day-card ${d.highlight ? 'day-card--highlight' : ''}">
-          <img class="day-illustration" src="images/day-${String(d.dayNum).padStart(2,'0')}.webp" alt="${d.title.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" width="1000" height="750" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true">
+          <img class="day-illustration" src="images/day-${String(d.dayNum).padStart(2,'0')}.webp" alt="${d.title.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" width="1000" height="750" loading="eager" decoding="async">
           <div class="day-card-top">
             <span class="day-date">${d.date}</span>
             <span class="day-overnight">${d.overnight}</span>
           </div>
           <h3 class="day-title">${d.title}</h3>
           <p class="day-desc">${d.desc}</p>
-          ${d.dayNum === 1 ? '<img class="day-illustration day-illustration-secondary" src="images/day-01-batu.webp" alt="Batu Caves" width="1000" height="750" loading="lazy" decoding="async" onload="this.classList.add(\'is-loaded\')" onerror="this.hidden=true">' : ''}
+          ${d.dayNum === 1 ? '<img class="day-illustration day-illustration-secondary" src="images/day-01-batu.webp" alt="Batu Caves" width="1000" height="750" loading="eager" decoding="async">' : ''}
           <div class="day-tags">
             ${d.tags.map(tag => `<span class="tag-chip">${tag}</span>`).join('')}
           </div>
