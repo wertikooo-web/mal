@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="terracotta">
+  <title>Малайзия · 4–12 февраля 2027 | Авторское путешествие</title>
+
+  <!-- Google Fonts: Cormorant Garamond (supports Cyrillic + Latin-ext), Plus Jakarta Sans & Noto Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Vector Map CSS & JS + TopoJSON Client (Approved CDN exact pinned URLs) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+  <!-- Lucide Icons (Approved CDN exact pinned URL) -->
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Terracotta Style Tokens */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-card: #fcf8f2;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --primary-border: #c98a6b;
+      --secondary-border: #c4b29e;
+      --tertiary-border: #b5d6c9;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+
+      /* Cultural & Map Palette Tokens */
+      --cny-crimson: #9a271f;
+      --cny-crimson-soft: #f6e4df;
+      --cny-gold: #b5893e;
+      --map-ocean: #dce7e5;
+      --map-land: #efe5d8;
+      --map-malaysia: #e6d3bc;
+      --map-border: #b39f89;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', 'Noto Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.08);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, #d8c3b0, #b5893e, #d8c3b0);
+      --tile-pattern: repeating-linear-gradient(
+        135deg,
+        rgb(184 74 36 / 0.08) 0 8px,
+        transparent 8px 16px
+      );
+
+      /* 2. Shared Tokens */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Type scale - Narrative */
+      --display-size: clamp(2.5rem, 1.4rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.875rem, 1.25rem + 2vw, 2.75rem);
+      --subhead-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.625rem);
+      --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Shell */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+
+    .page-band {
+      padding-block: var(--space-2xl);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .page-band--tonal {
+      background-color: var(--surface-container-low);
+    }
+
+    .page-band--deep {
+      background-color: var(--surface-container);
+    }
+
+    .page-band--cny {
+      background-color: var(--primary-container);
+      border-top: 2px solid var(--primary-border);
+      border-bottom: 2px solid var(--primary-border);
+    }
+
+    .page-band--emerald {
+      background-color: var(--tertiary-container);
+      border-top: 1px solid var(--tertiary-border);
+      border-bottom: 1px solid var(--tertiary-border);
+    }
+
+    /* Top Masthead */
+    .masthead {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--warm-hairline);
+      padding-block: var(--space-md);
+    }
+
+    .masthead-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+      background-color: var(--surface-container);
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs);
+    }
+
+    .lang-btn {
+      min-width: 44px;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .lang-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Hero Section */
+    .hero-band {
+      padding-block: var(--space-2xl) var(--space-xl);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .kicker-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .badge-emerald {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge-terracotta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .hero-lead {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+      box-shadow: var(--soft-shadow-raised);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      background-color: transparent;
+      color: var(--on-surface);
+      border: 1px solid var(--secondary-border);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-low);
+      border-color: var(--on-surface-variant);
+    }
+
+    .hero-artwork {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .hero-artwork-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      text-align: center;
+    }
+
+    /* Brass Ornamental Rule */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-block: var(--space-xl);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Riad Arch Metric Cards */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .arch-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+    }
+
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-value {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.7rem + 1.2vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums;
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-card.is-featured .arch-value {
+      color: var(--primary);
+    }
+
+    .arch-sub {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Section Headings */
+    .section-header {
+      margin-bottom: var(--space-xl);
+      max-width: 72ch;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .section-lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Interactive Route Map Section */
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .map-frame {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    #route-map {
+      width: 100%;
+      height: 460px;
+      min-height: 460px;
+      border-radius: var(--rounded);
+      background-color: var(--map-ocean);
+      z-index: 1;
+    }
+
+    .leaflet-container {
+      background-color: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-inline: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      margin-right: var(--space-xs);
+    }
+
+    .legend-dot--train { background-color: var(--primary); }
+    .legend-dot--flight { background-color: var(--tertiary); }
+
+    .stop-dossier {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .stop-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .stop-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .stop-pill:hover {
+      background-color: var(--surface-container);
+    }
+
+    .stop-pill[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .stop-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .stop-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+    }
+
+    .meta-cell-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+    }
+
+    .meta-cell-value {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .stop-sights {
+      margin: 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+    }
+
+    .stop-sights li {
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Nights Allocation Strip */
+    .nights-bar-wrap {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .nights-bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .nights-bar {
+      display: grid;
+      grid-template-columns: 1fr 2fr 4fr 1fr;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .night-seg {
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-primary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .night-seg--kl { background-color: var(--secondary); }
+    .night-seg--penang { background-color: var(--primary); }
+    .night-seg--langkawi { background-color: var(--tertiary); }
+    .night-seg--klia { background-color: var(--on-surface-variant); }
+
+    /* Filter Bar & 9-Day Itinerary */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-card);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .itinerary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .day-card {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .day-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .day-card--highlight {
+      border-color: var(--primary-border);
+      background-color: var(--primary-container);
+    }
+
+    .day-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .day-date {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .day-overnight {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .day-card--highlight .day-overnight {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .day-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .day-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.96rem;
+    }
+
+    .day-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: auto;
+    }
+
+    .tag-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      color: var(--on-surface-variant);
+    }
+
+    /* Chinese New Year & Langkawi Feature Layouts */
+    .feature-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .cny-panel {
+      background-color: var(--surface-card);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .topic-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .topic-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--primary-border);
+      background-color: var(--surface-card);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .topic-tab[aria-selected="true"] {
+      background-color: var(--cny-crimson);
+      color: var(--on-primary);
+      border-color: var(--cny-crimson);
+    }
+
+    .topic-tab--emerald {
+      border-color: var(--tertiary-border);
+      color: var(--on-tertiary-container);
+    }
+
+    .topic-tab--emerald[aria-selected="true"] {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    .fact-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .fact-card {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .fact-card--emerald {
+      border-left-color: var(--tertiary);
+    }
+
+    .fact-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .fact-card-body {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Langkawi Day 10 Choice Cards */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .choice-btn {
+      text-align: left;
+      background-color: var(--surface-card);
+      border: 1px solid var(--tertiary-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .choice-btn:hover {
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    .choice-btn[aria-pressed="true"] .choice-desc {
+      color: var(--tertiary-container);
+    }
+
+    .choice-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .choice-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Gastronomy Grid */
+    .dish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .dish-card {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .dish-region {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .dish-name {
+      font-family: var(--font-headline);
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .dish-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.94rem;
+    }
+
+    .etiquette-box {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Practical Info & Interactive Tools */
+    .practical-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .info-cards {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .info-card {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .info-card--alert {
+      border-left: 4px solid var(--primary);
+      background-color: var(--primary-container);
+    }
+
+    .info-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tool-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .tool-panel {
+      background-color: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .input-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .number-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .preset-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      background-color: var(--surface-container);
+    }
+
+    .currency-outputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .currency-box {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .currency-code {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .currency-val {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums;
+      color: var(--on-surface);
+    }
+
+    /* Readiness Checklist */
+    .checklist-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--tertiary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .checklist-items {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+      background-color: var(--surface-container-low);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    .check-row.is-done .check-text {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inquiry & Footer */
+    .inquiry-box {
+      background-color: var(--surface-card);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .quote-preview {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+      margin-block: var(--space-md);
+    }
+
+    .copy-feedback {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      min-height: 1.4em;
+    }
+
+    .footer-band {
+      padding-block: var(--space-xl);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    /* Inline SVG Motif Containers */
+    .motif-frame {
+      width: 100%;
+      max-width: 290px;
+      height: auto;
+      display: block;
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .map-layout,
+      .feature-split,
+      .practical-grid,
+      .inquiry-box {
+        grid-template-columns: 1fr;
+      }
+      #route-map {
+        height: 380px;
+        min-height: 380px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-inline: var(--space-md);
+      }
+      .page-band {
+        padding-block: var(--space-xl);
+      }
+      .nights-bar {
+        grid-template-columns: 1fr;
+      }
+      .currency-outputs {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Static Editorial Masthead -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand-mark">
+        <div class="brand-seal" aria-hidden="true">
+          <i data-lucide="compass" width="20" height="20"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker" id="ui-brand-kicker">4–12 февраля 2027 · 9 дней / 8 ночей</span>
+          <span class="brand-title" id="ui-brand-title">Малайзия: Огни и Острова</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Разделы путеводителя">
+        <a class="nav-link" href="#route" id="nav-route">Маршрут</a>
+        <a class="nav-link" href="#program" id="nav-program">Программа</a>
+        <a class="nav-link" href="#cny" id="nav-cny">Китайский Новый год</a>
+        <a class="nav-link" href="#langkawi" id="nav-langkawi">Лангкави</a>
+        <a class="nav-link" href="#food" id="nav-food">Кухня</a>
+        <a class="nav-link" href="#practical" id="nav-practical">Памятка</a>
+      </nav>
+
+      <div class="lang-switcher" role="group" aria-label="Выбор языка / Language / Limba">
+        <button type="button" class="lang-btn" id="lang-ru" aria-pressed="true" onclick="setLanguage('ru')">RU</button>
+        <button type="button" class="lang-btn" id="lang-en" aria-pressed="false" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" id="lang-ro" aria-pressed="false" onclick="setLanguage('ro')">RO</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-band">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-row">
+              <span class="kicker-label" id="hero-kicker">Авторское путешествие · 4–12 февраля 2027</span>
+              <span class="badge-emerald" id="hero-badge">Год Огненной Козы · 6.02</span>
+            </div>
+
+            <h1 class="hero-title" id="hero-title">
+              Путешествие в <em>Малайзию</em>: от красных фонарей Пенанга к островам Андаманского моря
+            </h1>
+
+            <p class="hero-lead" id="hero-lead">
+              Малайзия. 4–12 февраля 2027 года. Встречаем китайский Новый год в историческом Джорджтауне, путешествуем на скоростном поезде, поднимаемся над тропическими джунглями и отдыхаем на архипелаге Лангкави.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#program" class="btn-primary" id="hero-cta-primary">
+                <i data-lucide="calendar-days" width="18" height="18" aria-hidden="true"></i>
+                <span id="hero-cta-primary-text">Смотреть программу 9 дней</span>
+              </a>
+              <a href="#route" class="btn-secondary" id="hero-cta-secondary">
+                <i data-lucide="map-pin" width="18" height="18" aria-hidden="true"></i>
+                <span id="hero-cta-secondary-text">Интерактивная карта маршрута</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Editorial Vector Illustration: Arch Frame with Malaysian & Lunar Motifs -->
+          <div class="hero-artwork">
+            <svg class="motif-frame" viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Warm Sky & Sun Arch -->
+              <path d="M20 240 L20 120 A120 120 0 0 1 260 120 L260 240 Z" fill="var(--primary-container)" stroke="var(--primary-border)" stroke-width="1.5"/>
+              <circle cx="204" cy="86" r="24" fill="var(--primary)" opacity="0.18"/>
+              <circle cx="204" cy="86" r="14" fill="var(--primary)" opacity="0.32"/>
+
+              <!-- Petronas Silhouettes -->
+              <g fill="var(--on-surface-variant)" opacity="0.88">
+                <rect x="52" y="102" width="16" height="118" rx="2"/>
+                <rect x="82" y="102" width="16" height="118" rx="2"/>
+                <polygon points="55,102 60,72 65,102"/>
+                <polygon points="85,102 90,72 95,102"/>
+                <rect x="68" y="150" width="14" height="4"/>
+              </g>
+
+              <!-- Festive Chinese Lantern -->
+              <g transform="translate(154, 48)">
+                <line x1="20" y1="-22" x2="20" y2="6" stroke="var(--secondary)" stroke-width="1.5"/>
+                <ellipse cx="20" cy="24" rx="18" ry="15" fill="var(--cny-crimson)"/>
+                <ellipse cx="20" cy="24" rx="10" ry="15" fill="none" stroke="var(--cny-gold)" stroke-width="1"/>
+                <rect x="13" y="7" width="14" height="4" rx="1" fill="var(--cny-gold)"/>
+                <rect x="13" y="38" width="14" height="4" rx="1" fill="var(--cny-gold)"/>
+                <line x1="20" y1="42" x2="20" y2="56" stroke="var(--primary)" stroke-width="1.5"/>
+                <line x1="16" y1="42" x2="15" y2="53" stroke="var(--primary)" stroke-width="1"/>
+                <line x1="24" y1="42" x2="25" y2="53" stroke="var(--primary)" stroke-width="1"/>
+              </g>
+
+              <!-- Langkawi Karst Islands & Andaman Waves -->
+              <path d="M126 208 Q154 156 184 186 Q210 144 246 208 Z" fill="var(--tertiary)" opacity="0.85"/>
+              <path d="M22 216 Q75 208 135 216 T258 216 L258 238 L22 238 Z" fill="var(--tertiary)" opacity="0.22"/>
+              <path d="M22 224 Q80 218 140 224 T258 224" fill="none" stroke="var(--tertiary)" stroke-width="1.5"/>
+              <path d="M36 232 Q92 227 148 232 T244 232" fill="none" stroke="var(--secondary)" stroke-width="1.2"/>
+            </svg>
+            <div class="hero-artwork-caption" id="hero-art-caption">
+              Куала-Лумпур · Пенанг ЮНЕСКО · Геопарк Лангкави
+            </div>
+          </div>
+        </div>
+
+        <div class="ornament-rule" id="hero-ornament">
+          ◆ &nbsp; Культурное · Гастрономическое · Природное путешествие &nbsp; ◆
+        </div>
+
+        <!-- 4 Riad Arch Key Figure Cards -->
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-label" id="metric-1-label">Формат поездки</div>
+            <div class="arch-value" id="metric-1-val">9 / 8</div>
+            <div class="arch-sub" id="metric-1-sub">дней и ночей · 4–12 фев</div>
+          </div>
+          <div class="arch-card is-featured">
+            <div class="arch-label" id="metric-2-label">Главный день</div>
+            <div class="arch-value" id="metric-2-val">6 фев</div>
+            <div class="arch-sub" id="metric-2-sub">Китайский Новый год в Джорджтауне</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-label" id="metric-3-label">Три локации</div>
+            <div class="arch-value" id="metric-3-val">3</div>
+            <div class="arch-sub" id="metric-3-sub">Куала-Лумпур · Пенанг · Лангкави</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-label" id="metric-4-label">Тропический климат</div>
+            <div class="arch-value" id="metric-4-val">+30°C</div>
+            <div class="arch-sub" id="metric-4-sub">воздух · +28°C Андаманское море</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE ROUTE MAP SECTION -->
+    <section id="route" class="page-band page-band--tonal">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="route-kicker">География маршрута</div>
+          <h2 class="section-title" id="route-title">Путь по западной Малайзии: <em>поезд, паром и острова</em></h2>
+          <p class="section-lede" id="route-lede">
+            Нажмите на любую точку на карте или в списке справа, чтобы увидеть даты пребывания, транспортное плечо и главные впечатления каждого этапа.
+          </p>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-frame">
+            <div id="route-map" role="region" aria-label="Интерактивная векторная карта маршрута"></div>
+            <div class="map-legend">
+              <div class="legend-items">
+                <span><span class="legend-dot legend-dot--train"></span><span id="legend-train">Поезд ETS и паром (KL → Пенанг)</span></span>
+                <span><span class="legend-dot legend-dot--flight"></span><span id="legend-flight">Авиаперелёты (Пенанг ↔ Лангкави ↔ KL)</span></span>
+              </div>
+              <span id="map-attribution-note">Геометрия: Natural Earth</span>
+            </div>
+          </div>
+
+          <div class="stop-dossier" id="stop-dossier">
+            <div>
+              <div class="stop-pills" role="tablist" aria-label="Остановки маршрута" id="stop-pills">
+                <!-- Populated dynamically by JS -->
+              </div>
+
+              <div style="margin-top: var(--space-lg);">
+                <span class="badge-terracotta" id="stop-badge">Этап 1</span>
+                <h3 class="stop-title" id="stop-name">Куала-Лумпур</h3>
+                <p id="stop-summary" style="color: var(--on-surface-variant); margin: 0 0 var(--space-md) 0;"></p>
+              </div>
+
+              <div class="stop-meta-grid">
+                <div>
+                  <div class="meta-cell-label" id="lbl-dates">Даты</div>
+                  <div class="meta-cell-value" id="stop-dates">—</div>
+                </div>
+                <div>
+                  <div class="meta-cell-label" id="lbl-nights">Ночёвка</div>
+                  <div class="meta-cell-value" id="stop-nights">—</div>
+                </div>
+                <div>
+                  <div class="meta-cell-label" id="lbl-transport">Транспорт</div>
+                  <div class="meta-cell-value" id="stop-transport">—</div>
+                </div>
+                <div>
+                  <div class="meta-cell-label" id="lbl-highlight">Фокус</div>
+                  <div class="meta-cell-value" id="stop-focus">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="meta-cell-label" id="lbl-sights" style="margin-bottom: var(--space-xs);">Ключевые точки</div>
+              <ul class="stop-sights" id="stop-sights"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Nights Allocation Visual -->
+        <div class="nights-bar-wrap">
+          <div class="nights-bar-header">
+            <strong id="nights-bar-title">Распределение 8 ночей по маршруту</strong>
+            <span id="nights-bar-note" style="color: var(--on-surface-variant); font-size: 0.875rem;">1 ночь KL · 2 ночи Джорджтаун · 4 ночи Лангкави · 1 ночь у KLIA</span>
+          </div>
+          <div class="nights-bar" aria-label="Распределение ночей">
+            <div class="night-seg night-seg--kl" id="seg-kl">1 ночь · KL</div>
+            <div class="night-seg night-seg--penang" id="seg-penang">2 ночи · Джорджтаун (CNY)</div>
+            <div class="night-seg night-seg--langkawi" id="seg-langkawi">4 ночи · Архипелаг Лангкави</div>
+            <div class="night-seg night-seg--klia" id="seg-klia">1 ночь · KLIA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9-DAY DETAILED PROGRAM -->
+    <section id="program" class="page-band">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="program-kicker">Программа по дням</div>
+          <h2 class="section-title" id="program-title">Девять дней от мегаполиса до <em>мангровых проток</em></h2>
+          <p class="section-lede" id="program-lede">
+            Ритм поездки сбалансирован: сначала насыщенные города и кульминация Китайского Нового года на Пенанге, затем четыре неспешные ночи на море со свободным днём в середине.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Фильтр программы по регионам">
+          <button type="button" class="filter-btn" id="flt-all" aria-pressed="true" onclick="filterDays('all')">Все 9 дней</button>
+          <button type="button" class="filter-btn" id="flt-kl" aria-pressed="false" onclick="filterDays('kl')">Куала-Лумпур</button>
+          <button type="button" class="filter-btn" id="flt-penang" aria-pressed="false" onclick="filterDays('penang')">Пенанг и Новый год</button>
+          <button type="button" class="filter-btn" id="flt-langkawi" aria-pressed="false" onclick="filterDays('langkawi')">Лангкави</button>
+        </div>
+
+        <div class="itinerary-list" id="itinerary-list">
+          <!-- 9 Days rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SPECIAL SECTION: CHINESE NEW YEAR IN GEORGE TOWN -->
+    <section id="cny" class="page-band page-band--cny">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="cny-kicker">Главное событие поездки · 6 февраля 2027</div>
+          <h2 class="section-title" id="cny-title">Китайский Новый год в <em>Джорджтауне</em></h2>
+          <p class="section-lede" id="cny-lede">
+            Встретить Новый год дважды: 6 февраля 2027 года наступает год Огненной Козы. Мы приезжаем на Пенанг накануне, чтобы застать и праздничный канун, и первый день торжеств.
+          </p>
+        </div>
+
+        <div class="feature-split">
+          <div class="cny-panel">
+            <!-- Bespoke Inline SVG: Peranakan Tile + Lantern + Fire Goat Crest -->
+            <svg viewBox="0 0 360 160" width="100%" style="max-height: 160px; margin-bottom: var(--space-md);" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="4" width="352" height="152" rx="10" fill="var(--surface-card)" stroke="var(--primary-border)" stroke-width="1.5"/>
+              <!-- Geometric Peranakan corner motifs -->
+              <path d="M16 16 L36 16 L16 36 Z" fill="var(--tertiary)" opacity="0.25"/>
+              <path d="M344 16 L324 16 L344 36 Z" fill="var(--tertiary)" opacity="0.25"/>
+              <path d="M16 144 L36 144 L16 124 Z" fill="var(--tertiary)" opacity="0.25"/>
+              <path d="M344 144 L324 144 L344 124 Z" fill="var(--tertiary)" opacity="0.25"/>
+
+              <!-- Three Festive Lanterns -->
+              <g transform="translate(65, 22)">
+                <line x1="25" y1="-16" x2="25" y2="10" stroke="var(--secondary)" stroke-width="1.5"/>
+                <ellipse cx="25" cy="36" rx="22" ry="20" fill="var(--cny-crimson)"/>
+                <ellipse cx="25" cy="36" rx="11" ry="20" fill="none" stroke="var(--cny-gold)" stroke-width="1.2"/>
+                <rect x="16" y="13" width="18" height="5" fill="var(--cny-gold)"/>
+                <rect x="16" y="55" width="18" height="5" fill="var(--cny-gold)"/>
+                <line x1="25" y1="60" x2="25" y2="86" stroke="var(--primary)" stroke-width="2"/>
+              </g>
+              <g transform="translate(155, 16)">
+                <line x1="25" y1="-12" x2="25" y2="12" stroke="var(--secondary)" stroke-width="1.5"/>
+                <ellipse cx="25" cy="42" rx="26" ry="24" fill="var(--primary)"/>
+                <ellipse cx="25" cy="42" rx="13" ry="24" fill="none" stroke="var(--primary-container)" stroke-width="1.2"/>
+                <rect x="15" y="16" width="20" height="5" fill="var(--cny-gold)"/>
+                <rect x="15" y="65" width="20" height="5" fill="var(--cny-gold)"/>
+                <line x1="25" y1="70" x2="25" y2="100" stroke="var(--cny-crimson)" stroke-width="2"/>
+                <circle cx="25" cy="42" r="9" fill="var(--cny-gold)" opacity="0.35"/>
+              </g>
+              <g transform="translate(245, 22)">
+                <line x1="25" y1="-16" x2="25" y2="10" stroke="var(--secondary)" stroke-width="1.5"/>
+                <ellipse cx="25" cy="36" rx="22" ry="20" fill="var(--cny-crimson)"/>
+                <ellipse cx="25" cy="36" rx="11" ry="20" fill="none" stroke="var(--cny-gold)" stroke-width="1.2"/>
+                <rect x="16" y="13" width="18" height="5" fill="var(--cny-gold)"/>
+                <rect x="16" y="55" width="18" height="5" fill="var(--cny-gold)"/>
+                <line x1="25" y1="60" x2="25" y2="86" stroke="var(--primary)" stroke-width="2"/>
+              </g>
+            </svg>
+
+            <div class="topic-tabs" role="tablist" aria-label="Традиции Китайского Нового года" id="cny-tabs"></div>
+
+            <h3 class="stop-title" id="cny-active-title"></h3>
+            <p id="cny-active-body" style="color: var(--on-surface-variant); margin: 0 0 var(--space-md) 0;"></p>
+            <div class="badge-terracotta" id="cny-active-note"></div>
+          </div>
+
+          <div class="fact-list" id="cny-facts">
+            <!-- 3 always-visible anchor highlights -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPECIAL SECTION: LANGKAWI ARCHIPELAGO -->
+    <section id="langkawi" class="page-band page-band--emerald">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="langkawi-kicker" style="color: var(--tertiary);">Тропический архипелаг · 7–11 февраля</div>
+          <h2 class="section-title" id="langkawi-title">Лангкави: <em>550 миллионов лет</em> истории и море</h2>
+          <p class="section-lede" id="langkawi-lede">
+            Первый глобальный геопарк ЮНЕСКО в Юго-Восточной Азии, архипелаг из 99 островов (104 во время отлива) в Андаманском море, древние тропические леса и мягкое солнце западного побережья.
+          </p>
+        </div>
+
+        <div class="topic-tabs" role="tablist" aria-label="Развлечения на Лангкави" id="langkawi-tabs"></div>
+
+        <div class="feature-split">
+          <div class="tool-panel" style="border-color: var(--tertiary-border);">
+            <span class="badge-emerald" id="lgk-active-tag"></span>
+            <h3 class="stop-title" id="lgk-active-title" style="margin-top: var(--space-sm);"></h3>
+            <p id="lgk-active-body" style="color: var(--on-surface-variant); margin: 0 0 var(--space-md) 0;"></p>
+            <ul class="stop-sights" id="lgk-active-bullets"></ul>
+          </div>
+
+          <div class="fact-list">
+            <div class="fact-card fact-card--emerald">
+              <h3 class="fact-card-title" id="lgk-ramadan-title">Начало Рамадана и вечерние рынки</h3>
+              <p class="fact-card-body" id="lgk-ramadan-body"></p>
+            </div>
+            <div class="fact-card fact-card--emerald">
+              <h3 class="fact-card-title" id="lgk-dutyfree-title">Беспошлинный остров и пляжи</h3>
+              <p class="fact-card-body" id="lgk-dutyfree-body"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Day 10 Free-Day Selector (persisted via api-shim) -->
+        <div style="margin-top: var(--space-xl);">
+          <div class="kicker-label" id="day10-kicker" style="color: var(--tertiary);">Персонализация · 10 февраля (Свободный день)</div>
+          <h3 class="stop-title" id="day10-heading" style="margin-bottom: var(--space-xs);">Выберите ваш идеальный сценарий на свободный день</h3>
+          <p id="day10-sub" style="margin: 0; color: var(--on-surface-variant); font-size: 0.94rem;">Выбор сохраняется в вашем путеводителе и автоматически добавится в шаблон заявки ниже.</p>
+          <div class="choice-grid" id="day10-choices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GASTRONOMY SECTION -->
+    <section id="food" class="page-band">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="food-kicker">Вкусы трёх культур</div>
+          <h2 class="section-title" id="food-title">Малайская, китайская, индийская и <em>перанаканская кухня</em></h2>
+          <p class="section-lede" id="food-lede">
+            От легендарных уличных лотков Джорджтауна и кофеен копитиам до свежих устриц с самбалом и вечерних рынков Лангкави.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Фильтр блюд">
+          <button type="button" class="filter-btn" id="food-flt-all" aria-pressed="true" onclick="filterFood('all')">Всё меню</button>
+          <button type="button" class="filter-btn" id="food-flt-penang" aria-pressed="false" onclick="filterFood('penang')">Уличная еда Пенанга</button>
+          <button type="button" class="filter-btn" id="food-flt-seafood" aria-pressed="false" onclick="filterFood('seafood')">Морепродукты и рынки</button>
+          <button type="button" class="filter-btn" id="food-flt-drinks" aria-pressed="false" onclick="filterFood('drinks')">Кофе, чай и фрукты</button>
+        </div>
+
+        <div class="dish-grid" id="dish-grid"></div>
+
+        <div class="etiquette-box" id="etiquette-box">
+          <!-- Etiquette and dietary cards rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICAL INFO, CURRENCY CONVERTER & CHECKLIST -->
+    <section id="practical" class="page-band page-band--tonal">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker-label" id="prac-kicker">Подготовка к поездке</div>
+          <h2 class="section-title" id="prac-title">Практическая памятка и <em>чек-лист участника</em></h2>
+          <p class="section-lede" id="prac-lede">
+            Правила въезда MDAC, климат западного побережья, оплата, связь и интерактивный конвертер малайзийского ринггита (MYR).
+          </p>
+        </div>
+
+        <div class="practical-grid">
+          <div class="info-cards" id="practical-cards">
+            <!-- Practical info cards rendered dynamically -->
+          </div>
+
+          <div class="tool-stack">
+            <!-- Currency Converter -->
+            <div class="tool-panel">
+              <div class="kicker-label" id="conv-kicker" style="margin-bottom: var(--space-xs);">Конвертер бюджета</div>
+              <h3 class="stop-title" id="conv-title" style="margin-top: 0;">Калькулятор ринггита (MYR)</h3>
+
+              <div class="input-group">
+                <label class="input-label" for="myr-input" id="conv-input-label">Сумма в малайзийских ринггитах (RM / MYR)</label>
+                <input type="number" id="myr-input" class="number-input" min="0" step="5" value="100" oninput="updateCurrency()">
+              </div>
+
+              <div class="preset-row">
+                <button type="button" class="preset-chip" onclick="setMyrPreset(10)" id="preset-hawker">RM 10 · Ужин хоукер</button>
+                <button type="button" class="preset-chip" onclick="setMyrPreset(15)" id="preset-grab">RM 15 · Поездка Grab</button>
+                <button type="button" class="preset-chip" onclick="setMyrPreset(65)" id="preset-train">RM 65 · Поезд ETS</button>
+                <button type="button" class="preset-chip" onclick="setMyrPreset(150)" id="preset-day">RM 150 · Бюджет дня</button>
+              </div>
+
+              <div class="currency-outputs">
+                <div class="currency-box">
+                  <div class="currency-code">USD (1$ ≈ RM 4.10)</div>
+                  <div class="currency-val" id="out-usd">$24.39</div>
+                </div>
+                <div class="currency-box">
+                  <div class="currency-code">EUR (1€ ≈ RM 4.50)</div>
+                  <div class="currency-val" id="out-eur">€22.22</div>
+                </div>
+                <div class="currency-box">
+                  <div class="currency-code" id="lbl-rub-rate">RUB (ориент.)</div>
+                  <div class="currency-val" id="out-rub">2 380 ₽</div>
+                </div>
+                <div class="currency-box">
+                  <div class="currency-code" id="lbl-ron-rate">RON (estimativ)</div>
+                  <div class="currency-val" id="out-ron">110 lei</div>
+                </div>
+              </div>
+              <p id="conv-note" style="font-size: 0.8rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;">
+                Справочные курсы: 1 USD ≈ RM 4.10, 1 EUR ≈ RM 4.50 (Wikivoyage, ноябрь 2026); RUB и RON рассчитаны ориентировочно через EUR/USD.
+              </p>
+            </div>
+
+            <!-- Interactive Readiness Checklist -->
+            <div class="tool-panel">
+              <div class="checklist-header">
+                <div>
+                  <div class="kicker-label" id="chk-kicker">Сохраняется автоматически</div>
+                  <h3 class="stop-title" id="chk-title" style="margin: 0;">Чек-лист перед вылетом</h3>
+                </div>
+                <span class="badge-emerald" id="chk-counter">0 / 8</span>
+              </div>
+
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="chk-progress"></div>
+              </div>
+
+              <div class="checklist-items" id="checklist-items"></div>
+
+              <div style="margin-top: var(--space-md); display: flex; justify-content: flex-end;">
+                <button type="button" class="btn-secondary" id="chk-reset-btn" onclick="handleChecklistReset(this)" style="min-height: 40px; padding: var(--space-xs) var(--space-md); font-size: 0.85rem;">
+                  Сбросить отметки
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INQUIRY TEMPLATE SECTION -->
+    <section id="inquiry" class="page-band">
+      <div class="container">
+        <div class="inquiry-box">
+          <div>
+            <div class="kicker-label" id="inq-kicker">Участие в поездке</div>
+            <h2 class="section-title" id="inq-title" style="margin-top: var(--space-xs);">Готовый текст заявки <em>организатору</em></h2>
+            <p id="inq-desc" style="color: var(--on-surface-variant); margin: 0;">
+              Скопируйте сообщение на выбранном языке — если вы отметили предпочтение на свободный день на Лангкави, оно аккуратно добавится в текст.
+            </p>
+
+            <div class="quote-preview" id="inquiry-preview"></div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md);">
+              <button type="button" class="btn-primary" onclick="copyInquiry()" id="inq-copy-btn">
+                <i data-lucide="copy" width="18" height="18" aria-hidden="true"></i>
+                <span id="inq-copy-text">Скопировать заявку</span>
+              </button>
+              <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="arch-card is-featured" style="text-align: left;">
+            <div class="arch-label" id="inq-card-label">Резюме маршрута</div>
+            <div class="arch-value" style="font-size: 1.85rem;" id="inq-card-val">4–12.02.2027</div>
+            <p id="inq-card-body" style="font-size: 0.92rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;">
+              Малайзия. 4–12 февраля 2027 года. Встречаем китайский Новый год в Джорджтауне. Путешествуем на скоростном поезде. Поднимаемся над тропическими джунглями. Исследуем острова Андаманского моря.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer-band">
+    <div class="container footer-inner">
+      <div id="footer-tagline">
+        Авторское культурное, гастрономическое и природное путешествие в Малайзию · 4–12 февраля 2027
+      </div>
+      <div id="footer-sources">
+        Источники: TourismKL.com · VisitPenang.com · Naturally Langkawi (LADA) · Discover Langkawi · Wikivoyage Malaysia · Границы: Natural Earth (public domain)
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // TRILINGUAL CONTENT DICTIONARY (RU / EN / RO)
+    // All strings use template literals to prevent apostrophe/quote syntax issues.
+    // =========================================================================
+
+    const I18N = {
+      ru: {
+        docTitle: `Малайзия · 4–12 февраля 2027 | Авторское путешествие`,
+        brandKicker: `4–12 февраля 2027 · 9 дней / 8 ночей`,
+        brandTitle: `Малайзия: Огни и Острова`,
+        nav: {
+          route: `Маршрут`,
+          program: `Программа`,
+          cny: `Новый год`,
+          langkawi: `Лангкави`,
+          food: `Кухня`,
+          practical: `Памятка`
+        },
+        hero: {
+          kicker: `Авторское путешествие · 4–12 февраля 2027`,
+          badge: `Год Огненной Козы · 6.02`,
+          titleHtml: `Путешествие в <em>Малайзию</em>: от красных фонарей Пенанга к островам Андаманского моря`,
+          lead: `Малайзия. 4–12 февраля 2027 года. Встречаем китайский Новый год в историческом Джорджтауне, путешествуем на скоростном поезде, поднимаемся над тропическими джунглями и отдыхаем на архипелаге Лангкави.`,
+          ctaPrimary: `Смотреть программу 9 дней`,
+          ctaSecondary: `Интерактивная карта маршрута`,
+          artCaption: `Куала-Лумпур · Пенанг ЮНЕСКО · Геопарк Лангкави`,
+          ornament: `◆ \u00a0 Культурное · Гастрономическое · Природное путешествие \u00a0 ◆`
+        },
+        metrics: [
+          { label: `Формат поездки`, val: `9 / 8`, sub: `дней и ночей · 4–12 фев` },
+          { label: `Главный день`, val: `6 фев`, sub: `Китайский Новый год в Джорджтауне` },
+          { label: `Три локации`, val: `3`, sub: `Куала-Лумпур · Пенанг · Лангкави` },
+          { label: `Тропический климат`, val: `+30°C`, sub: `воздух · +28°C Андаманское море` }
+        ],
+        routeSection: {
+          kicker: `География маршрута`,
+          titleHtml: `Путь по западной Малайзии: <em>поезд, паром и острова</em>`,
+          lede: `Нажмите на любую точку на карте или в списке справа, чтобы увидеть даты пребывания, транспортное плечо и главные впечатления каждого этапа.`,
+          legendTrain: `Поезд ETS и паром (KL → Пенанг)`,
+          legendFlight: `Авиаперелёты (Пенанг ↔ Лангкави ↔ KL)`,
+          attribution: `Границы: Natural Earth (public domain)`,
+          lblDates: `Даты`,
+          lblNights: `Ночёвка`,
+          lblTransport: `Транспорт`,
+          lblHighlight: `Фокус`,
+          lblSights: `Ключевые точки`,
+          nightsTitle: `Распределение 8 ночей по маршруту`,
+          nightsNote: `1 ночь KL · 2 ночи Джорджтаун · 4 ночи Лангкави · 1 ночь у KLIA`,
+          segKl: `1 ночь · KL`,
+          segPenang: `2 ночи · Джорджтаун (CNY)`,
+          segLgk: `4 ночи · Лангкави`,
+          segKlia: `1 ночь · KLIA`
+        },
+        stops: [
+          {
+            id: `kl`,
+            short: `1. Куала-Лумпур`,
+            badge: `Этап 1 · Старт`,
+            name: `Куала-Лумпур`,
+            coords: [3.1478, 101.6953],
+            zoom: 6,
+            dates: `4–5 февраля 2027`,
+            nights: `1 ночь в центре`,
+            transport: `Прилёт в KLIA (~09:00)`,
+            focus: `Мегаполис контрастов`,
+            summary: `Город, где небоскрёбы высотой 452 метра соседствуют с кантонскими кофейнями копитиам, тропическим лесом и святилищами в известняковых скалах.`,
+            sights: [
+              `Башни-близнецы Петронас (452 м) в вечерней подсветке`,
+              `Пещеры Бату с лестницей из 272 разноцветных ступеней`,
+              `Исторический центр, площадь Мердека и Китайский квартал`,
+              `Вечерние гастрономические улицы (Jalan Alor / Bukit Bintang)`
+            ]
+          },
+          {
+            id: `butterworth`,
+            short: `2. Баттерворт и паром`,
+            badge: `Этап 2 · Транзит`,
+            name: `Поезд ETS до Баттерворта и переправа`,
+            coords: [5.3942, 100.3664],
+            zoom: 6,
+            dates: `5 февраля 2027`,
+            nights: `В пути к острову`,
+            transport: `Скоростной поезд KTMB ETS + паром`,
+            focus: `Пейзажи полуострова`,
+            summary: `Комфортное путешествие на скоростном кондиционированном поезде ETS вдоль западного побережья Малайзии с выходом на историческую паромную переправу через пролив к Пенангу.`,
+            sights: [
+              `Скоростной поезд ETS (линия Западного побережья KTMB)`,
+              `Виды на известняковые холмы Перака и плантации`,
+              `Классическая морская переправа из Баттерворта в Джорджтаун`
+            ]
+          },
+          {
+            id: `georgetown`,
+            short: `3. Джорджтаун (Пенанг)`,
+            badge: `Этап 3 · Кульминация CNY`,
+            name: `Джорджтаун, остров Пенанг`,
+            coords: [5.4145, 100.3292],
+            zoom: 6,
+            dates: `5–7 февраля 2027`,
+            nights: `2 ночи в Джорджтауне`,
+            transport: `Пешие прогулки и местный транспорт`,
+            focus: `Китайский Новый год · ЮНЕСКО`,
+            summary: `Сердце путешествия: мы проводим в историческом городе ЮНЕСКО канун праздника и весь первый день Нового года Огненной Козы (6 февраля) среди красных фонарей и клановых домов.`,
+            sights: [
+              `Армянская улица (Armenian Street) и знаменитый стрит-арт`,
+              `Деревянные причалы Clan Jetties на сваях над водой`,
+              `Храмовый комплекс Кек-Лок-Си в праздничных фонарях`,
+              `Гастрономическая столица Малайзии и старые кварталы ЮНЕСКО`
+            ]
+          },
+          {
+            id: `langkawi`,
+            short: `4. Архипелаг Лангкави`,
+            badge: `Этап 4 · Острова`,
+            name: `Лангкави (Геопарк ЮНЕСКО)`,
+            coords: [6.3500, 99.8000],
+            zoom: 6,
+            dates: `7–11 февраля 2027`,
+            nights: `4 ночи у моря`,
+            transport: `Авиаперелёт Пенанг → Лангкави (35–40 мин)`,
+            focus: `Джунгли, мангры и пляжи`,
+            summary: `Четыре ночи среди 99 тропических островов Андаманского моря: канатная дорога над 10-миллионнолетним лесом, лодочное сафари по мангровым каналам и отдых на белоснежных пляжах.`,
+            sights: [
+              `Канатная дорога SkyCab (708 м) и подвесной мост SkyBridge`,
+              `Водопад Seven Wells (Telaga Tujuh)`,
+              `Геопарк Kilim Geoforest Park и пляж Tanjung Rhu`,
+              `Озеро беременной девы Dayang Bunting и закаты на Pantai Cenang`
+            ]
+          },
+          {
+            id: `klia`,
+            short: `5. Возвращение в KLIA`,
+            badge: `Этап 5 · Финал`,
+            name: `Куала-Лумпур и вылет домой`,
+            coords: [2.7456, 101.7072],
+            zoom: 6,
+            dates: `11–12 февраля 2027`,
+            nights: `1 ночь рядом с KLIA`,
+            transport: `Перелёт Лангкави → KLIA · Вылет домой 12 фев`,
+            focus: `Прощальный ужин и логистика`,
+            summary: `Спокойное возвращение с островов накануне раннего вылета. При дневном прилёте — заезд в город к храму Thean Hou или в Бату, прощальный ужин и ночёвка рядом с терминалом.`,
+            sights: [
+              `Храм Thean Hou на холме с панорамой южного Куала-Лумпура`,
+              `Прощальный ужин в столице (при раннем прилёте с Лангкави)`,
+              `Удобная ночёвка у аэропорта KLIA перед утренним рейсом 12 февраля`
+            ]
+          }
+        ],
+        programSection: {
+          kicker: `Программа по дням`,
+          titleHtml: `Девять дней от мегаполиса до <em>мангровых проток</em>`,
+          lede: `Ритм поездки сбалансирован: сначала насыщенные города и кульминация Китайского Нового года на Пенанге, затем четыре неспешные ночи на море со свободным днём в середине.`,
+          filters: {
+            all: `Все 9 дней`,
+            kl: `Куала-Лумпур`,
+            penang: `Пенанг и Новый год`,
+            langkawi: `Лангкави`
+          }
+        },
+        days: [
+          {
+            dayNum: 1,
+            date: `4 февраля · чт`,
+            region: `kl`,
+            overnight: `Ночь: Куала-Лумпур`,
+            highlight: false,
+            title: `Первое знакомство со столицей контрастов`,
+            desc: `Утренний прилёт в Куала-Лумпур (ориентировочно около 09:00). Оставляем багаж в отеле и, если позволяют силы после перелёта, отправляемся к известняковым пещерам Бату с их знаменитой лестницей из 272 разноцветных ступеней. Во второй половине дня — исторический центр и Китайский квартал, а после заката гуляем у 452-метровых башен Петронас и ужинаем на вечерних гастрономических улицах.`,
+            tags: [`Прилёт ~09:00`, `Пещеры Бату`, `Башни Петронас 452 м`, `Уличная еда`]
+          },
+          {
+            dayNum: 2,
+            date: `5 февраля · пт`,
+            region: `penang`,
+            overnight: `Ночь: Джорджтаун, Пенанг`,
+            highlight: false,
+            title: `На скоростном поезде ETS к острову Пенанг`,
+            desc: `Переезд на современном скоростном поезде KTMB ETS до Баттерворта, затем колоритная паромная переправа через пролив на остров Пенанг. Заселение в Джорджтауне — городе Всемирного наследия ЮНЕСКО. Вечером прогулка по старым кварталам, знакомство с уличным искусством и праздничный ужин в канун Китайского Нового года среди зажжённых красных фонарей.`,
+            tags: [`Поезд KTMB ETS`, `Паром в Джорджтаун`, `Стрит-арт`, `Канун Нового года`]
+          },
+          {
+            dayNum: 3,
+            date: `6 февраля · сб`,
+            region: `penang`,
+            overnight: `Ночь: Джорджтаун, Пенанг`,
+            highlight: true,
+            title: `Китайский Новый год Огненной Козы в Джорджтауне`,
+            desc: `Главный день поездки! Утром гуляем по Армянской улице, изучаем китайские семейные кланы, колониальные особняки и деревянные деревни на сваях Clan Jetties. В городе царит праздничная атмосфера с выступлениями львов (площадки и время уточняются накануне). Вечером отправляемся к величественному храму Кек-Лок-Си, украшенному тысячами огней (крупный уличный фестиваль Penang Miaohui пройдёт 14 февраля, уже после нашего выезда).`,
+            tags: [`Китайский Новый год`, `Clan Jetties`, `Храм Kek Lok Si`, `Год Огненной Козы`]
+          },
+          {
+            dayNum: 4,
+            date: `7 февраля · вс`,
+            region: `langkawi`,
+            overnight: `Ночь: Лангкави`,
+            highlight: false,
+            title: `Перелёт на архипелаг Лангкави и первый закат`,
+            desc: `Короткий утренний перелёт с Пенанга на Лангкави — всего 35–40 минут в воздухе над Андаманским морем. Заселение в курортной зоне, знакомство с побережьем, первое купание в тёплой воде (+28°C) и неспешный первый тропический закат.`,
+            tags: [`Перелёт 35–40 мин`, `Андаманское море`, `Пляж и закат`]
+          },
+          {
+            dayNum: 5,
+            date: `8 февраля · пн`,
+            region: `langkawi`,
+            overnight: `Ночь: Лангкави`,
+            highlight: false,
+            title: `Над вершинами джунглей: SkyCab и SkyBridge`,
+            desc: `Первая половина дня — в горах Мат-Чинчанг. Поднимаемся по канатной дороге SkyCab на высоту 708 метров, идём по знаменитому изогнутому подвесному мосту SkyBridge над пологом 10-миллионнолетних джунглей и, по силам, спускаемся освежиться к каскадам водопада Seven Wells (Telaga Tujuh). После обеда — свободный отдых у моря.`,
+            tags: [`SkyCab 708 м`, `Мост SkyBridge`, `Seven Wells`, `Джунгли`]
+          },
+          {
+            dayNum: 6,
+            date: `9 февраля · вт`,
+            region: `langkawi`,
+            overnight: `Ночь: Лангкави`,
+            highlight: false,
+            title: `Мангровое сафари в геопарке Kilim и Tanjung Rhu`,
+            desc: `Утром выходим на лодке в геопарк ЮНЕСКО Kilim Geoforest Park. Маршрут петляет по лабиринту мангровых проток мимо древних известняковых скал возрастом до 550 миллионов лет, пещер и мест обитания диких птиц и обезьян. После лодочной прогулки остаёмся отдыхать на просторном северном пляже Tanjung Rhu.`,
+            tags: [`Kilim Geoforest`, `Мангровые леса`, `Известняковые пещеры`, `Пляж Tanjung Rhu`]
+          },
+          {
+            dayNum: 7,
+            date: `10 февраля · ср`,
+            region: `langkawi`,
+            overnight: `Ночь: Лангкави`,
+            highlight: false,
+            title: `Архипелаг островов или день безделья под пальмами`,
+            desc: `Свободный день посреди островной программы. Можно провести его целиком на пляже, в спа или на вечернем рынке, либо выбрать морскую прогулку по южным островам архипелага к пресноводному озеру Dayang Bunting с купанием и выходом на закат.`,
+            tags: [`Свободный день`, `Озеро Dayang Bunting`, `Морской круиз`, `Закат`]
+          },
+          {
+            dayNum: 8,
+            date: `11 февраля · чт`,
+            region: `kl`,
+            overnight: `Ночь: у аэропорта KLIA`,
+            highlight: false,
+            title: `Возвращение в Куала-Лумпур и прощальный ужин`,
+            desc: `Утреннее купание и сборы на Лангкави, обратный перелёт в Куала-Лумпур и заселение в отель рядом с аэропортом KLIA для комфортного вылета следующим утром. Если рейс прилетит достаточно рано и захочется ещё немного города — едем к храму Thean Hou или в центр на прощальный ужин.`,
+            tags: [`Перелёт в KLIA`, `Храм Thean Hou`, `Прощальный ужин`]
+          },
+          {
+            dayNum: 9,
+            date: `12 февраля · пт`,
+            region: `kl`,
+            overnight: `Вылет домой`,
+            highlight: false,
+            title: `Утренний трансфер в KLIA и дорога домой`,
+            desc: `Спокойное завершение путешествия: ранний трансфер из отеля прямо в терминал международного аэропорта Куала-Лумпура (KLIA) и вылет домой с запасом сувениров, специй, батика и фотографий.`,
+            tags: [`Ранний вылет`, `Терминал KLIA`, `До новых встреч`]
+          }
+        ],
+        cnySection: {
+          kicker: `Главное событие поездки · 6 февраля 2027`,
+          titleHtml: `Китайский Новый год в <em>Джорджтауне</em>`,
+          lede: `Встретить Новый год дважды: 6 февраля 2027 года наступает год Огненной Козы. Мы приезжаем на Пенанг накануне, чтобы застать и праздничный канун, и первый день торжеств.`,
+          tabs: [
+            {
+              id: `why`,
+              label: `Почему Малайзия`,
+              title: `Живая культура вне перемен`,
+              body: `Около 27% населения Малайзии — этнические китайцы, и именно малайзийская диаспора сохранила традиционные обряды, язык и храмовые праздники с поразительной полнотой, не затронутой Культурной революцией. В Джорджтауне праздник не похож на туристическое шоу: семьи действительно собираются на ужин воссоединения, открывают родовые дома и украшают целые улицы.`,
+              note: `Совет: 5 февраля вечером многие лавки закрываются рано ради семейного ужина — идём в кварталы с фонарями`
+            },
+            {
+              id: `symbols`,
+              label: `Фонари и львы`,
+              title: `Красные фонари, танцы львов и хунбао`,
+              body: `Красный цвет символизирует удачу, защиту и жизненную энергию. Тысячи бумажных и шёлковых фонарей освещают фасады шопхаусов, а танцы китайских львов под грохот барабанов и тарелок приносят благополучие домам и лавкам. Старшие дарят младшим красные конверты «ан-пао» (ang pow) — обычай, который в Малайзии переняли все общины.`,
+              note: `Танцы львов в городе проходят на площадях и у клановых домов — расписание уточняется в дни праздника`
+            },
+            {
+              id: `georgetown`,
+              label: `Джорджтаун и Кек-Лок-Си`,
+              title: `Клановые причалы и огни Кек-Лок-Си`,
+              body: `Джорджтаун идеален для пешего исследования: на Армянской улице колониальная архитектура и стрит-арт перетекают в кварталы купеческих кланов, а деревянные деревни Clan Jetties стоят прямо на сваях над водой. На холме Айр-Итам возвышается крупнейший буддийский комплекс Малайзии Кек-Лок-Си — в новогодние вечера его пагоды и сады зажигают тысячами гирлянд.`,
+              note: `Крупный уличный фестиваль Penang Miaohui пройдёт 14 февраля 2027 — уже после нашего отлёта`
+            },
+            {
+              id: `goat`,
+              label: `Год Огненной Козы`,
+              title: `6 февраля 2027 — Год Огненной Козы`,
+              body: `По лунному календарю 4 февраля наступает Ли Чунь (традиционное начало весны), а 6 февраля 2027 года — первый день Нового года по лунному циклу, проходящего под знаком Огненной Козы. В китайской традиции Коза олицетворяет творчество, гармонию, чуткость и теплоту домашнего очага, а стихия Огня добавляет энергии, ярких впечатлений и смелых начинаний.`,
+              note: `Отличный повод загадать путешествия на весь год под огнями Джорджтауна`
+            }
+          ],
+          highlights: [
+            {
+              title: `Деревни на сваях Clan Jetties`,
+              body: `Исторические деревянные причалы китайских кланов (Чжоу, Тан, Лим), выходящие прямо в пролив. В праздничное утро здесь особенно ярко видны алтари, красные парные надписи у дверей и живой уклад старого Пенанга.`
+            },
+            {
+              title: `Подготовка местных семей`,
+              body: `Накануне дома тщательно убирают, чтобы вымести прошлогодние неудачи, закупают мандарины (символ золота и достатка), пекут ананасовые тарты и собираются за общим столом с «юйшэн» — праздничным салатом процветания.`
+            },
+            {
+              title: `Традиция «Открытых дверей»`,
+              body: `В Малайзии все главные праздники — Китайский Новый год, Хари Райя, Дипавали — сопровождаются обычаем «Open House», когда двери домов открыты для друзей и соседей разных культур и религий.`
+            }
+          ]
+        },
+        langkawiSection: {
+          kicker: `Тропический архипелаг · 7–11 февраля`,
+          titleHtml: `Лангкави: <em>550 миллионов лет</em> истории и море`,
+          lede: `Первый глобальный геопарк ЮНЕСКО в Юго-Восточной Азии, архипелаг из 99 островов (104 во время отлива) в Андаманском море, древние тропические леса и мягкое солнце западного побережья.`,
+          tabs: [
+            {
+              id: `mountains`,
+              label: `Горы и SkyBridge`,
+              tag: `Высота 708 м`,
+              title: `Над кронами 10-миллионнолетних лесов`,
+              body: `Подъём по крутой канатной дороге SkyCab выводит на смотровую площадку горы Мат-Чинчанг. Изогнутый мост SkyBridge парит над ущельем, открывая панораму всего архипелага и соседнего Таиланда в ясную погоду. У подножия шумит каскадный водопад Seven Wells (Telaga Tujuh).`,
+              bullets: [
+                `Канатная дорога SkyCab и панорамный мост SkyBridge`,
+                `Водопад Seven Wells с природными каменными чашами`,
+                `Лучше подниматься утром, пока небо над горами ясное`
+              ]
+            },
+            {
+              id: `mangroves`,
+              label: `Мангровое сафари`,
+              tag: `Геопарк ЮНЕСКО`,
+              title: `Kilim Geoforest Park и древние скалы`,
+              body: `Лабиринт мангровых каналов на северо-востоке острова — живая лаборатория природы. Лодка скользит мимо отвесных известняковых стен, пещер с летучими мышами, макак-крабоедов и парящих морских орлов. На тропе Kubang Badak BioGeo Trail можно увидеть окаменелости трилобитов возрастом 550 млн лет и старинные сиамские печи для угля.`,
+              bullets: [
+                `Прогулка на лодке среди мангровых корней и карстовых пещер`,
+                `Пешая тропа Kubang Badak и местная устричная ферма`,
+                `Отдых на белоснежном побережье Tanjung Rhu сразу после сафари`
+              ]
+            },
+            {
+              id: `islands`,
+              label: `Морские прогулки`,
+              tag: `99–104 острова`,
+              title: `Озеро Dayang Bunting и архипелаг`,
+              body: `Индивидуальные и групповые лодочные туры ведут к южным островам архипелага. Главная жемчужина — пресноводное озеро Dayang Bunting (Озеро Беременной Девы), укрытое среди отвесных зелёных холмов посреди моря, а на закате яхты выходят в открытый пролив с видом на розовое небо над Андаманским морем.`,
+              bullets: [
+                `Купание в пресноводном озере Dayang Bunting и бухте Берес Басах`,
+                `Возможен заказ частного катера или закатного круиза`,
+                `Побережья Pantai Cenang, Pantai Tengah и уединённая бухта Datai Bay`
+              ]
+            }
+          ],
+          ramadanTitle: `Ожидаемое начало Рамадана (с ~8 февраля 2027) и ночные рынки`,
+          ramadanBody: `По расчётам календаря священный месяц Рамадан в 2027 году начинается около 8 февраля — как раз во время нашего пребывания на Лангкави. Для путешественников это уникальное время: в туристических зонах, на курортах и в китайских кафе еда доступна весь день, а ближе к закату по всему острову (особенно в Ayer Hangat и на сменных pasar malam) разворачиваются красочные вечерние гастрономические базары. Днём в людных местах стоит проявлять деликатность к постящимся.`,
+          dutyfreeTitle: `Беспошлинный статус и удобство острова`,
+          dutyfreeBody: `Лангкави имеет статус duty-free острова: здесь заметно ниже цены на шоколад, кофе и напитки в Куахе и торговых галереях. Размер главного острова всего 25 × 40 км — отличные дороги позволяют добраться до любого пляжа или водопада на такси Grab за 15–35 минут.`,
+          day10Kicker: `Персонализация · 10 февраля (Свободный день)`,
+          day10Heading: `Выберите ваш идеальный сценарий на свободный день`,
+          day10Sub: `Выбор сохраняется в вашем путеводителе и автоматически добавится в шаблон заявки ниже.`,
+          day10Options: [
+            { id: `beach`, title: `Пляж и спа-день`, desc: `Ленивое утро у моря на Pantai Tengah или Tanjung Rhu, тропический массаж и закатный ужин.` },
+            { id: `island`, title: `Тур по островам и озеро Dayang Bunting`, desc: `Утренний катер по южному архипелагу, пресноводное озеро среди скал и купание в лагунах.` },
+            { id: `sunset`, title: `Закатный круиз + шопинг в Куахе`, desc: `Днём сувениры и шоколад в duty-free магазинах, вечером выход на катамаране в закат.` }
+          ]
+        },
+        foodSection: {
+          kicker: `Вкусы трёх культур`,
+          titleHtml: `Малайская, китайская, индийская и <em>перанаканская кухня</em>`,
+          lede: `От легендарных уличных лотков Джорджтауна и кофеен копитиам до свежих устриц с самбалом и вечерних рынков Лангкави.`,
+          filters: {
+            all: `Всё меню`,
+            penang: `Уличная еда Пенанга`,
+            seafood: `Морепродукты и рынки`,
+            drinks: `Кофе, чай и фрукты`
+          },
+          dishes: [
+            { cat: `penang`, region: `Джорджтаун · Хоукеры`, name: `Char Kway Teow`, desc: `Обжаренная на сильном огне широкая рисовая лапша с креветками, яйцом, ростками бобов и дымным ароматом вока — визитная карточка уличного Пенанга.` },
+            { cat: `penang`, region: `Пенанг · Перанакан`, name: `Penang Assam Laksa`, desc: `Кисло-острый рыбный суп с рисовой лапшой, тамариндом, мятой и цветами имбиря. В каждом регионе Малайзии лакса разная — пенангская самая знаменитая.` },
+            { cat: `penang`, region: `Индо-малайская традиция`, name: `Nasi Kandar & Roti Canai`, desc: `Хрустящие слоёные лепёшки роти с карри дхал в кафе мамак на завтрак и рис с богатым набором пряных подлив в старых лавках Джорджтауна.` },
+            { cat: `penang`, region: `Малайская классика`, name: `Nasi Lemak`, desc: `Ароматный рис на кокосовом молоке с острым соусом самбал, хрустящими анчоусами икан билис, арахисом, огурцом и яйцом.` },
+            { cat: `seafood`, region: `Лангкави · Побережье`, name: `Устрицы с самбалом и крабы`, desc: `Свежайшие устрицы с ферм в районе тропы Kubang Badak, королевские креветки и крабы в остро-сладком чили-соусе в прибрежных ресторанах.` },
+            { cat: `seafood`, region: `Вечерние рынки · Pasar Malam`, name: `Сатай, муртабак и рамадан-базары`, desc: `Шашлычки сатай на углях с арахисовым соусом и десятки домашних блюд с собой (bungkus) на кочующих вечерних рынках Лангкави.` },
+            { cat: `drinks`, region: `Копитиам · Национальный напиток`, name: `Teh Tarik и местный Kopi`, desc: `«Тянутый» чёрный чай со сгущённым молоком и насыщенный малайзийский кофе. Заказывайте «kurang manis» (меньше сахара) или «teh o» (без молока).` },
+            { cat: `drinks`, region: `Тропики · Сезон`, name: `Манго, рамбутан, джекфрут и дуриан`, desc: `Сочные тропические фрукты на рынках и соевое молоко с чёрным травяным желе (soya cincau). Помните: проносить дуриан в отели строго запрещено из-за запаха.` }
+          ],
+          etiquette: [
+            { title: `Халяль и вегетарианство`, body: `Большинство малайских кафе имеют сертификат халяль (JAKIM), а китайские и индийские предлагают богатый выбор вегетарианских блюд — но уточняйте отсутствие креветочной пасты belacan и рыбного соуса.` },
+            { title: `Приборы и этикет рук`, body: `Универсальное правило — вилка в левой руке, ложка в правой. Если едите малайские или индийские блюда рукой — пользуйтесь только правой. В китайских кафе никогда не втыкайте палочки вертикально в миску с рисом.` },
+            { title: `Вода, лёд и цены`, body: `Национальные закусочные чистые, но на уличных лотках лучше брать бутилированную воду. В кондиционируемых ресторанах к счёту часто добавляют 10% сервиса и 6% налога («++»), поэтому чаевые не обязательны.` }
+          ]
+        },
+        practicalSection: {
+          kicker: `Подготовка к поездке`,
+          titleHtml: `Практическая памятка и <em>чек-лист участника</em>`,
+          lede: `Правила въезда MDAC, климат западного побережья, оплата, связь и интерактивный конвертер малайзийского ринггита (MYR).`,
+          cards: [
+            {
+              alert: true,
+              icon: `file-check-2`,
+              title: `Паспорт и цифровая карта прибытия MDAC`,
+              body: `Загранпаспорт должен быть действителен минимум 6 месяцев на дату въезда. За 3 дня (не ранее 72 часов) до прилёта все иностранные гости обязаны бесплатно заполнить электронную анкету Malaysia Digital Arrival Card (MDAC) строго на официальном портале imi.gov.my — остерегайтесь сайтов-посредников, требующих оплату. В KLIA многие паспорта проходят через быстрые автоматические ворота (autogates).`
+            },
+            {
+              alert: false,
+              icon: `sun`,
+              title: `Погода, одежда и адаптер`,
+              body: `Начало февраля — сухой сезон на западном побережье (Пенанг, Лангкави): +26…+33°C, вода +28°C, возможны короткие тёплые ливни. Для пещер Бату, мечетей и храмов возьмите лёгкую одежду, прикрывающую колени и плечи. Обязательно захватите кофту для поездов ETS и автобусов — кондиционеры работают очень сильно. Розетки британского стандарта Type G (240 В, 50 Гц, 3 плоских контакта).`
+            },
+            {
+              alert: false,
+              icon: `credit-card`,
+              title: `Деньги, карты и мобильная оплата`,
+              body: `Валюта — малайзийский ринггит (RM / MYR). В городах работают чиповые карты Visa/Mastercard и QR-оплата через Touch 'n Go eWallet (туристам можно привязать карту с комиссией ~2,6%). На уличных рынках пригодятся наличные; избегайте банкоматов Euronet с высокими комиссиями и всегда отказывайтесь от динамической конвертации в домашнюю валюту.`
+            },
+            {
+              alert: false,
+              icon: `smartphone`,
+              title: `Связь, Grab и экстренные номера`,
+              body: `Обязательно установите перед вылетом приложения Grab (такси и доставка) и WhatsApp — через них общаются отели и гиды. Туристическую SIM-карту (например, U-Mobile ~RM 25–35 за 40 ГБ) или eSIM легко оформить по прилёте. Единый экстренный номер: 999. На Лангкави: больница 04 966 3333, полиция 04 966 6222, турофис 04 966 7789.`
+            }
+          ],
+          convKicker: `Конвертер бюджета`,
+          convTitle: `Калькулятор ринггита (MYR)`,
+          convInputLabel: `Сумма в малайзийских ринггитах (RM / MYR)`,
+          presets: {
+            hawker: `RM 10 · Ужин хоукер`,
+            grab: `RM 15 · Поездка Grab`,
+            train: `RM 65 · Поезд ETS`,
+            day: `RM 150 · Бюджет дня`
+          },
+          rubLabel: `RUB (ориент. ~23.8 ₽/RM)`,
+          ronLabel: `RON (ориент. ~1.10 лей/RM)`,
+          convNote: `Справочные курсы: 1 USD ≈ RM 4.10, 1 EUR ≈ RM 4.50 (Wikivoyage, ноябрь 2026); RUB и RON приведены ориентировочно.`,
+          chkKicker: `Сохраняется автоматически`,
+          chkTitle: `Чек-лист перед вылетом`,
+          chkReset: `Сбросить отметки`,
+          chkResetConfirm: `Нажмите ещё раз для сброса`,
+          checklist: [
+            `Проверить срок действия паспорта (не менее 6 месяцев после 12.02.2027)`,
+            `Заполнить бесплатную карту MDAC на imi.gov.my за 72 часа до прилёта`,
+            `Оформить медицинскую страховку на все 9 дней`,
+            `Установить на телефон приложения Grab и WhatsApp`,
+            `Подготовить чиповую карту Visa/Mastercard и запас наличных (USD/EUR для обмена)`,
+            `Взять переходник на 3-контактную британскую розетку Type G`,
+            `Собрать лёгкий шарф/одежду для храмов и пещер Бату`,
+            `Положить тёплую кофту для кондиционированных вагонов поезда ETS`
+          ]
+        },
+        inquirySection: {
+          kicker: `Участие в поездке`,
+          titleHtml: `Готовый текст заявки <em>организатору</em>`,
+          desc: `Скопируйте сообщение на выбранном языке — если вы отметили предпочтение на свободный день на Лангкави, оно аккуратно добавится в текст.`,
+          baseMsg: `Здравствуйте! Меня заинтересовало путешествие в Малайзию с 4 по 12 февраля 2027 года. Хотелось бы узнать подробности и условия участия.`,
+          prefPrefix: ` На свободный день на Лангкави (10 февраля) мне ближе вариант: `,
+          copyBtn: `Скопировать заявку`,
+          copied: `Текст заявки скопирован в буфер обмена.`,
+          cardLabel: `Резюме маршрута`,
+          cardVal: `4–12.02.2027`,
+          cardBody: `Малайзия. 4–12 февраля 2027 года. Встречаем китайский Новый год в Джорджтауне. Путешествуем на скоростном поезде. Поднимаемся над тропическими джунглями. Исследуем острова Андаманского моря.`
+        },
+        footer: {
+          tagline: `Авторское культурное, гастрономическое и природное путешествие в Малайзию · 4–12 февраля 2027`,
+          sources: `Источники: TourismKL.com · VisitPenang.com · Naturally Langkawi (LADA) · Discover Langkawi · Wikivoyage Malaysia · Границы: Natural Earth (public domain)`
+        }
+      },
+
+      en: {
+        docTitle: `Malaysia · Feb 4–12, 2027 | Author’s Journey`,
+        brandKicker: `February 4–12, 2027 · 9 Days / 8 Nights`,
+        brandTitle: `Malaysia: Lanterns & Islands`,
+        nav: {
+          route: `Route`,
+          program: `Program`,
+          cny: `Lunar New Year`,
+          langkawi: `Langkawi`,
+          food: `Cuisine`,
+          practical: `Practical`
+        },
+        hero: {
+          kicker: `Curated Journey · February 4–12, 2027`,
+          badge: `Year of the Fire Goat · Feb 6`,
+          titleHtml: `Author’s Journey to <em>Malaysia</em>: from Penang’s Red Lanterns to the Andaman Islands`,
+          lead: `Malaysia, February 4–12, 2027. Celebrate Chinese New Year in historic George Town, ride the high-speed ETS train across the peninsula, soar above tropical rainforests, and unwind across the Langkawi archipelago.`,
+          ctaPrimary: `Explore the 9-Day Itinerary`,
+          ctaSecondary: `Interactive Route Map`,
+          artCaption: `Kuala Lumpur · George Town UNESCO · Langkawi Geopark`,
+          ornament: `◆ \u00a0 Cultural · Gastronomic · Nature Expedition \u00a0 ◆`
+        },
+        metrics: [
+          { label: `Trip Duration`, val: `9 / 8`, sub: `days & nights · Feb 4–12` },
+          { label: `Main Highlight`, val: `Feb 6`, sub: `Chinese New Year in George Town` },
+          { label: `Three Regions`, val: `3`, sub: `Kuala Lumpur · Penang · Langkawi` },
+          { label: `Tropical Season`, val: `+30°C`, sub: `air · +28°C Andaman Sea` }
+        ],
+        routeSection: {
+          kicker: `Route Geography`,
+          titleHtml: `Across Western Malaysia: <em>Rail, Ferry & Islands</em>`,
+          lede: `Click any marker on the vector map or select a leg on the right to inspect dates, overnight stays, transport links, and key highlights.`,
+          legendTrain: `KTMB ETS Train & Ferry (KL → Penang)`,
+          legendFlight: `Flights (Penang ↔ Langkawi ↔ KL)`,
+          attribution: `Boundaries: Natural Earth (public domain)`,
+          lblDates: `Dates`,
+          lblNights: `Stay`,
+          lblTransport: `Transport`,
+          lblHighlight: `Focus`,
+          lblSights: `Key Highlights`,
+          nightsTitle: `8-Night Allocation Across the Route`,
+          nightsNote: `1 night KL · 2 nights George Town · 4 nights Langkawi · 1 night near KLIA`,
+          segKl: `1 night · KL`,
+          segPenang: `2 nights · George Town (CNY)`,
+          segLgk: `4 nights · Langkawi`,
+          segKlia: `1 night · KLIA`
+        },
+        stops: [
+          {
+            id: `kl`,
+            short: `1. Kuala Lumpur`,
+            badge: `Leg 1 · Arrival`,
+            name: `Kuala Lumpur`,
+            coords: [3.1478, 101.6953],
+            zoom: 6,
+            dates: `February 4–5, 2027`,
+            nights: `1 night in central KL`,
+            transport: `Morning arrival at KLIA (~09:00)`,
+            focus: `City of Contrasts`,
+            summary: `A metropolis that places 452-metre twin skyscrapers beside heritage Cantonese kopitiams, lush rainforest pockets, and living limestone cave temples.`,
+            sights: [
+              `Petronas Twin Towers (452 m) illuminated after dusk`,
+              `Batu Caves and its vibrant 272-step staircase`,
+              `Historic core, Merdeka Square, and Chinatown`,
+              `Evening street food streets (Jalan Alor / Bukit Bintang)`
+            ]
+          },
+          {
+            id: `butterworth`,
+            short: `2. Butterworth & Ferry`,
+            badge: `Leg 2 · Overland`,
+            name: `ETS High-Speed Rail & Penang Ferry`,
+            coords: [5.3942, 100.3664],
+            zoom: 6,
+            dates: `February 5, 2027`,
+            nights: `In transit to the island`,
+            transport: `KTMB ETS Express Train + Ferry`,
+            focus: `Peninsular Landscapes`,
+            summary: `A smooth, air-conditioned journey aboard Malaysia’s Electric Train Service up the West Coast, connecting seamlessly to the historic cross-strait ferry into Penang.`,
+            sights: [
+              `KTMB ETS express corridor along the West Coast`,
+              `Limestone karsts of Perak and lush tropical scenery`,
+              `Classic sea crossing from Butterworth to George Town`
+            ]
+          },
+          {
+            id: `georgetown`,
+            short: `3. George Town (Penang)`,
+            badge: `Leg 3 · CNY Peak`,
+            name: `George Town, Penang Island`,
+            coords: [5.4145, 100.3292],
+            zoom: 6,
+            dates: `February 5–7, 2027`,
+            nights: `2 nights in George Town`,
+            transport: `Walking & local transport`,
+            focus: `Lunar New Year · UNESCO`,
+            summary: `The cultural centerpiece of our route: we experience both New Year’s Eve and the first full day of the Year of the Fire Goat (Feb 6) amid glowing red lanterns and clan heritage.`,
+            sights: [
+              `Armenian Street murals and historic shophouse lanes`,
+              `Clan Jetties — wooden Chinese villages built on stilts`,
+              `Kek Lok Si Temple illuminated with festive lanterns`,
+              `Malaysia’s acclaimed street-food capital`
+            ]
+          },
+          {
+            id: `langkawi`,
+            short: `4. Langkawi Archipelago`,
+            badge: `Leg 4 · Islands`,
+            name: `Langkawi (UNESCO Geopark)`,
+            coords: [6.3500, 99.8000],
+            zoom: 6,
+            dates: `February 7–11, 2027`,
+            nights: `4 nights by the sea`,
+            transport: `Flight Penang → Langkawi (35–40 min)`,
+            focus: `Rainforest, Mangroves & Beaches`,
+            summary: `Four unhurried nights among 99 tropical islands in the Andaman Sea: cable-car ascents over 10-million-year-old rainforest, mangrove boat safaris, and sunset beaches.`,
+            sights: [
+              `SkyCab cable car (708 m) and curved SkyBridge`,
+              `Seven Wells Waterfall (Telaga Tujuh)`,
+              `Kilim Geoforest Park mangroves and Tanjung Rhu Beach`,
+              `Dayang Bunting freshwater lake and Pantai Cenang sunsets`
+            ]
+          },
+          {
+            id: `klia`,
+            short: `5. Return via KLIA`,
+            badge: `Leg 5 · Finale`,
+            name: `Kuala Lumpur & Departure`,
+            coords: [2.7456, 101.7072],
+            zoom: 6,
+            dates: `February 11–12, 2027`,
+            nights: `1 night near KLIA Airport`,
+            transport: `Flight Langkawi → KLIA · Morning departure Feb 12`,
+            focus: `Farewell Dinner & Easy Transit`,
+            summary: `An effortless return from the islands ahead of an early flight home. Depending on flight timing, visit hilltop Thean Hou Temple and enjoy a farewell dinner in the capital.`,
+            sights: [
+              `Thean Hou Temple overlooking southern Kuala Lumpur`,
+              `Farewell dinner in the city (if arriving early enough)`,
+              `Convenient airport hotel stay for the Feb 12 morning flight`
+            ]
+          }
+        ],
+        programSection: {
+          kicker: `Day-by-Day Itinerary`,
+          titleHtml: `Nine Days from Skyscrapers to <em>Mangrove Channels</em>`,
+          lede: `Balanced pacing: immersive urban discovery and Chinese New Year in Penang first, followed by four relaxed island nights with a dedicated free day midway.`,
+          filters: {
+            all: `All 9 Days`,
+            kl: `Kuala Lumpur`,
+            penang: `Penang & CNY`,
+            langkawi: `Langkawi`
+          }
+        },
+        days: [
+          {
+            dayNum: 1,
+            date: `Feb 4 · Thu`,
+            region: `kl`,
+            overnight: `Stay: Kuala Lumpur`,
+            highlight: false,
+            title: `First Encounter with the City of Contrasts`,
+            desc: `Morning arrival in Kuala Lumpur (~09:00). Drop luggage and, energy permitting, visit Batu Caves with its 272 colourful steps into a living Hindu limestone temple. Afternoon exploration of the historic centre and Chinatown, followed by an evening walk beneath the 452-metre Petronas Twin Towers and dinner along vibrant night food streets.`,
+            tags: [`Arrival ~09:00`, `Batu Caves`, `Petronas 452 m`, `Street Food`]
+          },
+          {
+            dayNum: 2,
+            date: `Feb 5 · Fri`,
+            region: `penang`,
+            overnight: `Stay: George Town, Penang`,
+            highlight: false,
+            title: `High-Speed ETS Rail & Ferry to Penang`,
+            desc: `Board the KTMB Electric Train Service (ETS) north to Butterworth, then cross the strait by ferry to George Town. Check into our base in the UNESCO heritage district, wander past colonial facades and street art, and celebrate Chinese New Year’s Eve over dinner beneath strings of red lanterns.`,
+            tags: [`KTMB ETS Train`, `Penang Ferry`, `UNESCO Old Town`, `CNY Eve`]
+          },
+          {
+            dayNum: 3,
+            date: `Feb 6 · Sat`,
+            region: `penang`,
+            overnight: `Stay: George Town, Penang`,
+            highlight: true,
+            title: `Chinese New Year of the Fire Goat in George Town`,
+            desc: `The signature day of the expedition. Morning stroll down Armenian Street, historic Chinese clan houses, and the wooden stilt-villages of Clan Jetties. Look out for festive lion dances as local venues announce schedules. In the evening, visit the vast Kek Lok Si temple complex adorned in New Year lights (note: the Penang Miaohui street festival falls on Feb 14, after our trip).`,
+            tags: [`Chinese New Year`, `Clan Jetties`, `Kek Lok Si`, `Fire Goat 2027`]
+          },
+          {
+            dayNum: 4,
+            date: `Feb 7 · Sun`,
+            region: `langkawi`,
+            overnight: `Stay: Langkawi`,
+            highlight: false,
+            title: `Short Flight to Langkawi & First Island Sunset`,
+            desc: `A quick 35–40 minute hop across the Andaman Sea from Penang to Langkawi. Settle into our island retreat with unhurried time for your first swim in +28°C waters and a golden tropical sunset.`,
+            tags: [`35–40 min Flight`, `Andaman Sea`, `First Sunset`]
+          },
+          {
+            dayNum: 5,
+            date: `Feb 8 · Mon`,
+            region: `langkawi`,
+            overnight: `Stay: Langkawi`,
+            highlight: false,
+            title: `Above the Canopy: SkyCab & SkyBridge`,
+            desc: `Spend the morning in the Machinchang peaks. Ride the steep SkyCab cable car to 708 metres, walk across the suspended SkyBridge above ancient jungle canopy, and optionally cool off at Seven Wells Waterfall (Telaga Tujuh). Relax back on the beach in the afternoon.`,
+            tags: [`SkyCab 708 m`, `SkyBridge`, `Seven Wells`, `Rainforest`]
+          },
+          {
+            dayNum: 6,
+            date: `Feb 9 · Tue`,
+            region: `langkawi`,
+            overnight: `Stay: Langkawi`,
+            highlight: false,
+            title: `Kilim Geoforest Mangrove Safari & Tanjung Rhu`,
+            desc: `Morning boat expedition through UNESCO-listed Kilim Geoforest Park. Cruise winding mangrove channels flanked by 550-million-year-old limestone cliffs, caves, eagles, and wild macaques. Spend the rest of the day on the wide white sands of Tanjung Rhu Beach.`,
+            tags: [`Kilim Geopark`, `Mangrove Channels`, `Caves & Wildlife`, `Tanjung Rhu`]
+          },
+          {
+            dayNum: 7,
+            date: `Feb 10 · Wed`,
+            region: `langkawi`,
+            overnight: `Stay: Langkawi`,
+            highlight: false,
+            title: `Archipelago Islands or Pure Beach Leisure`,
+            desc: `A flexible free day midway through the islands. Stay by the sea for spa and relaxation, or opt for a half-day boat excursion to southern islets and freshwater Dayang Bunting Lake with swimming and sunset views.`,
+            tags: [`Free Day`, `Dayang Bunting`, `Island Hopping`, `Sunset Cruise`]
+          },
+          {
+            dayNum: 8,
+            date: `Feb 11 · Thu`,
+            region: `kl`,
+            overnight: `Stay: Near KLIA Airport`,
+            highlight: false,
+            title: `Return to Kuala Lumpur & Farewell Dinner`,
+            desc: `Morning beach time before flying back to Kuala Lumpur and checking into an airport-area hotel for effortless departure logistics. With an early arrival, head into town for Thean Hou Temple and a memorable farewell dinner.`,
+            tags: [`Flight to KLIA`, `Thean Hou Temple`, `Farewell Dinner`]
+          },
+          {
+            dayNum: 9,
+            date: `Feb 12 · Fri`,
+            region: `kl`,
+            overnight: `Departure Home`,
+            highlight: false,
+            title: `Early Transfer to KLIA & Flight Home`,
+            desc: `Smooth morning transfer from the airport hotel to Kuala Lumpur International Airport (KLIA) for your flight home with batik textiles, Malaysian spices, and lasting memories.`,
+            tags: [`Morning Flight`, `KLIA Terminal`, `Journey Complete`]
+          }
+        ],
+        cnySection: {
+          kicker: `Signature Celebration · February 6, 2027`,
+          titleHtml: `Chinese New Year in <em>George Town</em>`,
+          lede: `Why not celebrate New Year twice? February 6, 2027 welcomes the Year of the Fire Goat. We arrive in Penang on New Year’s Eve to experience both the anticipation and Day One festivities.`,
+          tabs: [
+            {
+              id: `why`,
+              label: `Why Malaysia`,
+              title: `Deeply Preserved Heritage`,
+              body: `Ethnic Chinese make up roughly 27% of Malaysia’s population and have preserved classical festivals, dialects, and temple rituals untouched by the Cultural Revolution. In George Town, Chinese New Year is an authentic, living community celebration rather than a staged spectacle.`,
+              note: `Note: On Feb 5 evening many family shops close early for reunion dinner—lantern streets come alive after dusk`
+            },
+            {
+              id: `symbols`,
+              label: `Lanterns & Lions`,
+              title: `Red Lanterns, Lion Dances & Ang Pow`,
+              body: `Crimson symbolizes vitality, fortune, and protection. Thousands of glowing lanterns line shophouse arcades while acrobatic lion dances—accompanied by drums and cymbals—bless businesses and homes. Elders gift red packets (ang pow), a festive custom embraced across Malaysia’s communities.`,
+              note: `Lion dance performances pop up across clan houses and squares; exact times are confirmed locally`
+            },
+            {
+              id: `georgetown`,
+              label: `George Town & Kek Lok Si`,
+              title: `Clan Jetties & Illuminated Kek Lok Si`,
+              body: `George Town’s walkable core links Armenian Street murals, stately clan mansions, and the wooden stilt-settlements of the Clan Jetties jutting over the water. High on Air Itam hill stands Kek Lok Si—Malaysia’s grandest Buddhist temple—traditionally draped in thousands of glowing New Year lanterns.`,
+              note: `Note: The large Penang Miaohui street festival takes place Feb 14, 2027, after our departure`
+            },
+            {
+              id: `goat`,
+              label: `Year of the Fire Goat`,
+              title: `February 6, 2027 — Year of the Fire Goat`,
+              body: `While Li Chun (traditional start of spring) falls on February 4, Lunar New Year Day 1 arrives on February 6, 2027, ushering in the Year of the Fire Goat. In Chinese astrology the Goat embodies artistry, harmony, and warmth, while the Fire element adds creative momentum and optimism.`,
+              note: `An unforgettable way to welcome a new lunar cycle under Penang’s lanterns`
+            }
+          ],
+          highlights: [
+            {
+              title: `Clan Jetties on Stilts`,
+              body: `Historic waterfront clan piers (Chew, Tan, Lim) built on timber pilings over the strait. On New Year’s morning, red couplets, incense altars, and family gatherings reveal old Penang’s living maritime roots.`
+            },
+            {
+              title: `Family Preparations`,
+              body: `Homes are swept clean beforehand to clear old misfortune, stocked with sweet mandarin oranges symbolizing gold, pineapple tarts, and yee sang prosperity toss salads shared around the reunion table.`
+            },
+            {
+              title: `Open House Hospitality`,
+              body: `Across Malaysia’s major holidays—Chinese New Year, Hari Raya, and Deepavali—the uniquely Malaysian "Open House" tradition welcomes friends and neighbours of all faiths to share food and goodwill.`
+            }
+          ]
+        },
+        langkawiSection: {
+          kicker: `Tropical Archipelago · February 7–11`,
+          titleHtml: `Langkawi: <em>550 Million Years</em> of Islands & Sea`,
+          lede: `Southeast Asia’s first UNESCO Global Geopark: an archipelago of 99 islands (104 at low tide) in the emerald Andaman Sea, draped in 10-million-year-old rainforest.`,
+          tabs: [
+            {
+              id: `mountains`,
+              label: `Peaks & SkyBridge`,
+              tag: `708 m Elevation`,
+              title: `Soaring Above Ancient Rainforest`,
+              body: `The steep SkyCab cable car climbs Mount Machinchang to 708 metres, linking to the curved SkyBridge suspended dramatically over jungle ravines. On clear mornings you can glimpse Thailand across the water, before cooling off at Seven Wells Waterfall (Telaga Tujuh).`,
+              bullets: [
+                `SkyCab cable car ride and suspended SkyBridge walk`,
+                `Seven Wells natural rock pools and jungle cascades`,
+                `Best visited in the morning for crisp archipelago visibility`
+              ]
+            },
+            {
+              id: `mangroves`,
+              label: `Mangrove Safari`,
+              tag: `UNESCO Geopark`,
+              title: `Kilim Geoforest Park & Ancient Karst`,
+              body: `Boat channels wind past towering limestone formations, bat caves, sea eagles, and playful macaques. Along the Kubang Badak BioGeo Trail, 550-million-year-old rocks hold trilobite fossils alongside historic Siamese charcoal kilns (kebuk arang).`,
+              bullets: [
+                `Boat safari through Kilim’s mangrove labyrinth and limestone caves`,
+                `Kubang Badak BioGeo Trail and fresh local oyster farms`,
+                `Afternoon swim along the pristine sands of Tanjung Rhu`
+              ]
+            },
+            {
+              id: `islands`,
+              label: `Island Hopping`,
+              tag: `99–104 Islands`,
+              title: `Dayang Bunting Lake & Sunset Cruises`,
+              body: `Private or small-group boat charters explore the southern archipelago, anchored by freshwater Dayang Bunting Lake cradled inside forested sea cliffs. In the evening, catamarans glide across the Andaman Sea under blazing sunset skies.`,
+              bullets: [
+                `Freshwater swimming in Dayang Bunting Lake`,
+                `Optional private boat charter or Andaman sunset sail`,
+                `Diverse beaches from lively Pantai Cenang to serene Datai Bay`
+              ]
+            }
+          ],
+          ramadanTitle: `Expected Start of Ramadan (~Feb 8, 2027) & Night Markets`,
+          ramadanBody: `Astronomical calendars place the start of Ramadan around February 8, 2027—coinciding with our Langkawi stay. Resort dining, Chinese eateries, and island cafés operate normally for visitors, while dusk brings vibrant evening food bazaars and Langkawi’s rotating night markets (pasar malam, including Ayer Hangat). Simply avoid eating or drinking conspicuously in front of fasting locals during daylight hours.`,
+          dutyfreeTitle: `Duty-Free Island & Easy Exploration`,
+          dutyfreeBody: `Langkawi is a duty-free island—popular for chocolates, coffee, and resort shopping around Kuah and Pantai Cenang. Measuring just 25 × 40 km with well-kept coastal roads, almost any beach or trail is 15–35 minutes away via Grab.`,
+          day10Kicker: `Personalize · February 10 (Free Day)`,
+          day10Heading: `Choose Your Ideal Free-Day Pace on Langkawi`,
+          day10Sub: `Your selection is saved in this guide and woven into the inquiry message below.`,
+          day10Options: [
+            { id: `beach`, title: `Beachfront Leisure & Spa`, desc: `Slow morning by the Andaman Sea on Pantai Tengah or Tanjung Rhu, spa treatment, and sunset dining.` },
+            { id: `island`, title: `Southern Islands & Dayang Bunting`, desc: `Morning boat tour across the southern islets, freshwater lake swim, and hidden lagoons.` },
+            { id: `sunset`, title: `Sunset Sail & Kuah Duty-Free`, desc: `Afternoon duty-free browsing in Kuah followed by an evening catamaran cruise into the sunset.` }
+          ]
+        },
+        foodSection: {
+          kicker: `Crossroads of Three Cultures`,
+          titleHtml: `Malay, Chinese, Indian & <em>Nyonya Cuisine</em>`,
+          lede: `From Penang’s UNESCO-famed hawker stalls and heritage kopitiams to Langkawi’s coastal seafood and evening night markets.`,
+          filters: {
+            all: `All Dishes`,
+            penang: `Penang Hawker`,
+            seafood: `Seafood & Markets`,
+            drinks: `Coffee, Tea & Fruit`
+          },
+          dishes: [
+            { cat: `penang`, region: `George Town · Hawker`, name: `Char Kway Teow`, desc: `Flat rice noodles flash-fried over blazing charcoal woks with prawns, egg, bean sprouts, and smoky charred flavour—Penang’s ultimate street classic.` },
+            { cat: `penang`, region: `Penang · Peranakan`, name: `Penang Assam Laksa`, desc: `Tangy, spicy mackerel broth infused with tamarind, mint, and torch ginger flower over thick rice noodles—distinct from Sarawak or KL laksa.` },
+            { cat: `penang`, region: `Indian-Muslim · Mamak`, name: `Nasi Kandar & Roti Canai`, desc: `Flaky griddled roti canai dipped in dhal for breakfast, and steamed rice ladled with complex blends of Penang curries.` },
+            { cat: `penang`, region: `Malay National Dish`, name: `Nasi Lemak`, desc: `Fragrant coconut-milk rice served with fiery sambal, crispy anchovies (ikan bilis), roasted peanuts, cucumber, and egg.` },
+            { cat: `seafood`, region: `Langkawi · Coast`, name: `Fresh Oysters & Chili Crab`, desc: `Sea-to-table oysters paired with local sambal near Kubang Badak, plus giant prawns and sticky chili crab at beachfront seafood spots.` },
+            { cat: `seafood`, region: `Night Markets · Pasar Malam`, name: `Satay, Murtabak & Bazaars`, desc: `Charcoal-grilled skewers with peanut sauce and evening Ramadan/night-market delicacies you can take away ("bungkus").` },
+            { cat: `drinks`, region: `Kopitiam · National Drink`, name: `Teh Tarik & Local Kopi`, desc: `Theatrically "pulled" milky tea and bold Malaysian coffee. Ask for "kurang manis" (less sweet) or "teh o" (no milk).` },
+            { cat: `drinks`, region: `Tropical Harvest`, name: `Mango, Rambutan & Durian Rule`, desc: `Abundant tropical fruit and chilled soya cincau (soy milk with grass jelly). Note: durians are strictly banned inside hotels due to their aroma.` }
+          ],
+          etiquette: [
+            { title: `Halal & Vegetarian Tips`, body: `Malay eateries are halal (JAKIM certified). Chinese Buddhist and Indian spots offer great vegetarian dishes—just double-check against shrimp paste (belacan) or fish sauce.` },
+            { title: `Dining Etiquette`, body: `Most meals use fork in left hand, spoon in right. When eating Malay or Indian dishes by hand, use only your right hand. Never stick chopsticks upright into a bowl of rice.` },
+            { title: `Water, Ice & Tipping`, body: `Malaysian eateries are generally clean; stick to bottled water at street stalls. Upscale restaurants add 10% service + 6% tax ("++"), so tipping is not expected.` }
+          ]
+        },
+        practicalSection: {
+          kicker: `Before You Fly`,
+          titleHtml: `Practical Guide & <em>Participant Checklist</em>`,
+          lede: `Mandatory MDAC arrival card rules, West Coast dry-season packing, payments, connectivity, and a live Malaysian Ringgit (MYR) budget calculator.`,
+          cards: [
+            {
+              alert: true,
+              icon: `file-check-2`,
+              title: `Passport & Free MDAC Arrival Card`,
+              body: `Your passport must have at least 6 months’ validity on arrival. All foreign visitors (except Singapore citizens) must complete the free Malaysia Digital Arrival Card (MDAC) online within 3 days (72h) prior to landing—use ONLY the official imi.gov.my portal and avoid fraudulent sites charging fees. Eligible passports can breeze through KLIA autogates.`
+            },
+            {
+              alert: false,
+              icon: `sun`,
+              title: `Weather, Modest Attire & Plugs`,
+              body: `Early February is prime dry season on the West Coast (Penang & Langkawi): 26–33°C, sea +28°C, with occasional brief showers. Pack breathable clothes plus shoulders/knees coverage for Batu Caves and temples, and a light sweater for aggressively air-conditioned ETS trains and buses. Power is 240V / 50Hz UK 3-pin Type G.`
+            },
+            {
+              alert: false,
+              icon: `credit-card`,
+              title: `Currency, Cards & QR Payments`,
+              body: `Currency is the Malaysian Ringgit (RM / MYR). Chip-based Visa/Mastercard work widely, and tourists can link a card to the Touch 'n Go eWallet (~2.6% fee) to scan DuitNow QR codes everywhere. Carry cash for hawkers; avoid Euronet ATMs and always decline dynamic currency conversion.`
+            },
+            {
+              alert: false,
+              icon: `smartphone`,
+              title: `SIM Cards, Grab & Emergency Numbers`,
+              body: `Install Grab (ride-hailing) and WhatsApp before departure—local businesses rely on WhatsApp. Tourist SIMs (e.g., U-Mobile ~RM 25–35 for 40 GB) are sold at airports and 7-Eleven stores. Central emergency number: 999. Langkawi contacts: Hospital 04 966 3333, Police 04 966 6222, Tourism Office 04 966 7789.`
+            }
+          ],
+          convKicker: `Budget Estimator`,
+          convTitle: `Malaysian Ringgit (MYR) Converter`,
+          convInputLabel: `Amount in Malaysian Ringgit (RM / MYR)`,
+          presets: {
+            hawker: `RM 10 · Hawker Meal`,
+            grab: `RM 15 · Grab Ride`,
+            train: `RM 65 · ETS Rail`,
+            day: `RM 150 · Daily Comfort`
+          },
+          rubLabel: `RUB (approx. ~23.8 ₽/RM)`,
+          ronLabel: `RON (approx. ~1.10 lei/RM)`,
+          convNote: `Reference rates: 1 USD ≈ RM 4.10, 1 EUR ≈ RM 4.50 (Wikivoyage, Nov 2026); RUB and RON are indicative equivalents.`,
+          chkKicker: `Auto-saved`,
+          chkTitle: `Pre-Departure Checklist`,
+          chkReset: `Reset checklist`,
+          chkResetConfirm: `Click again to confirm`,
+          checklist: [
+            `Verify passport validity (6+ months beyond Feb 12, 2027)`,
+            `Submit free MDAC arrival card on imi.gov.my within 72h before landing`,
+            `Arrange comprehensive travel & medical insurance`,
+            `Install Grab and WhatsApp on your smartphone`,
+            `Prepare chip Visa/Mastercard plus clean USD/EUR banknotes for exchange`,
+            `Pack a UK 3-pin Type G travel adapter`,
+            `Pack modest scarf/trousers for Batu Caves and temples`,
+            `Include a light sweater for cold ETS train air-conditioning`
+          ]
+        },
+        inquirySection: {
+          kicker: `Join the Journey`,
+          titleHtml: `Ready-to-Send <em>Inquiry Message</em>`,
+          desc: `Copy the message below in your preferred language—your Langkawi free-day choice is automatically included if selected.`,
+          baseMsg: `Hello! I am interested in the author’s trip to Malaysia from February 4 to 12, 2027. I would love to learn more about the itinerary details and participation terms.`,
+          prefPrefix: ` For the free day in Langkawi (Feb 10), my preference is: `,
+          copyBtn: `Copy Inquiry Text`,
+          copied: `Inquiry message copied to clipboard.`,
+          cardLabel: `Trip Summary`,
+          cardVal: `Feb 4–12, 2027`,
+          cardBody: `Malaysia, February 4–12, 2027. Celebrating Chinese New Year in George Town. Travelling by high-speed train. Rising above tropical rainforests. Exploring the islands of the Andaman Sea.`
+        },
+        footer: {
+          tagline: `Author’s Cultural, Culinary & Nature Journey to Malaysia · February 4–12, 2027`,
+          sources: `Sources: TourismKL.com · VisitPenang.com · Naturally Langkawi (LADA) · Discover Langkawi · Wikivoyage Malaysia · Boundaries: Natural Earth (public domain)`
+        }
+      },
+
+      ro: {
+        docTitle: `Malaezia · 4–12 februarie 2027 | Călătorie de autor`,
+        brandKicker: `4–12 februarie 2027 · 9 zile / 8 nopți`,
+        brandTitle: `Malaezia: Lumini și Insule`,
+        nav: {
+          route: `Traseu`,
+          program: `Program`,
+          cny: `Anul Nou Chinezesc`,
+          langkawi: `Langkawi`,
+          food: `Gastronomie`,
+          practical: `Ghid practic`
+        },
+        hero: {
+          kicker: `Călătorie de autor · 4–12 februarie 2027`,
+          badge: `Anul Caprei de Foc · 6.02`,
+          titleHtml: `Călătorie în <em>Malaezia</em>: de la felinarele roșii din Penang la insulele Mării Andaman`,
+          lead: `Malaezia, 4–12 februarie 2027. Sărbătorim Anul Nou Chinezesc în centrul istoric al orașului George Town, călătorim cu trenul de mare viteză ETS, urcăm deasupra junglei tropicale și ne relaxăm în arhipelagul Langkawi.`,
+          ctaPrimary: `Vezi programul de 9 zile`,
+          ctaSecondary: `Harta interactivă a traseului`,
+          artCaption: `Kuala Lumpur · George Town UNESCO · Geoparcul Langkawi`,
+          ornament: `◆ \u00a0 Expediție Culturală · Gastronomică · Naturală \u00a0 ◆`
+        },
+        metrics: [
+          { label: `Format călătorie`, val: `9 / 8`, sub: `zile și nopți · 4–12 feb` },
+          { label: `Momentul central`, val: `6 feb`, sub: `Anul Nou Chinezesc în George Town` },
+          { label: `Trei regiuni`, val: `3`, sub: `Kuala Lumpur · Penang · Langkawi` },
+          { label: `Climat tropical`, val: `+30°C`, sub: `aer · +28°C Marea Andaman` }
+        ],
+        routeSection: {
+          kicker: `Geografia traseului`,
+          titleHtml: `Prin Malaezia de Vest: <em>tren, feribot și insule</em>`,
+          lede: `Selectați orice punct de pe hartă sau din panoul lateral pentru a vedea datele de ședere, mijloacele de transport și obiectivele principale.`,
+          legendTrain: `Tren ETS și feribot (KL → Penang)`,
+          legendFlight: `Zboruri interne (Penang ↔ Langkawi ↔ KL)`,
+          attribution: `Limite geografice: Natural Earth (domeniu public)`,
+          lblDates: `Date`,
+          lblNights: `Cazare`,
+          lblTransport: `Transport`,
+          lblHighlight: `Tematică`,
+          lblSights: `Repere principale`,
+          nightsTitle: `Distribuția celor 8 nopți pe traseu`,
+          nightsNote: `1 noapte KL · 2 nopți George Town · 4 nopți Langkawi · 1 noapte lângă KLIA`,
+          segKl: `1 noapte · KL`,
+          segPenang: `2 nopți · George Town (CNY)`,
+          segLgk: `4 nopți · Langkawi`,
+          segKlia: `1 noapte · KLIA`
+        },
+        stops: [
+          {
+            id: `kl`,
+            short: `1. Kuala Lumpur`,
+            badge: `Etapa 1 · Sosire`,
+            name: `Kuala Lumpur`,
+            coords: [3.1478, 101.6953],
+            zoom: 6,
+            dates: `4–5 februarie 2027`,
+            nights: `1 noapte în oraș`,
+            transport: `Sosire dimineața la KLIA (~09:00)`,
+            focus: `Metropola contrastelor`,
+            summary: `Un oraș în care turnurile gemene de 452 metri stau lângă cafenele cantoneze tradiționale kopitiam, rezervații tropicale și sanctuare hinduse săpate în calcar.`,
+            sights: [
+              `Turnurile Gemene Petronas (452 m) luminate spectaculos seara`,
+              `Peșterile Batu cu scara celebră de 272 de trepte colorate`,
+              `Centrul istoric, Piața Merdeka și Chinatown`,
+              `Străzile gastronomice de noapte (Jalan Alor / Bukit Bintang)`
+            ]
+          },
+          {
+            id: `butterworth`,
+            short: `2. Butterworth și feribot`,
+            badge: `Etapa 2 · Tranzit`,
+            name: `Trenul de mare viteză ETS și feribotul`,
+            coords: [5.3942, 100.3664],
+            zoom: 6,
+            dates: `5 februarie 2027`,
+            nights: `În drum spre insulă`,
+            transport: `Tren rapid KTMB ETS + feribot`,
+            focus: `Peisajele peninsulei`,
+            summary: `O călătorie confortabilă cu trenul electric modern ETS de-a lungul coastei de vest, urmată de traversarea pitorească pe apă din Butterworth spre insula Penang.`,
+            sights: [
+              `Ruta rapidă KTMB ETS pe coasta de vest a peninsulei`,
+              `Dealurile carstice din Perak și peisaje tropicale`,
+              `Traversarea clasică cu feribotul spre George Town`
+            ]
+          },
+          {
+            id: `georgetown`,
+            short: `3. George Town (Penang)`,
+            badge: `Etapa 3 · Punct culminant`,
+            name: `George Town, Insula Penang`,
+            coords: [5.4145, 100.3292],
+            zoom: 6,
+            dates: `5–7 februarie 2027`,
+            nights: `2 nopți în George Town`,
+            transport: `Plimbări pietonale și transport local`,
+            focus: `Anul Nou Chinezesc · UNESCO`,
+            summary: `Inima culturală a călătoriei: petrecem în orașul UNESCO atât ajunul sărbătorii, cât și prima zi a Anului Caprei de Foc (6 februarie), printre felinare roșii și case ale clanurilor.`,
+            sights: [
+              `Strada Armenească (Armenian Street) și arta stradală emblematică`,
+              `Clan Jetties — sate tradiționale pe piloni de lemn deasupra apei`,
+              `Complexul templului Kek Lok Si iluminat festiv`,
+              `Capitala gastronomiei stradale din Malaezia`
+            ]
+          },
+          {
+            id: `langkawi`,
+            short: `4. Arhipelagul Langkawi`,
+            badge: `Etapa 4 · Insule`,
+            name: `Langkawi (Geoparc UNESCO)`,
+            coords: [6.3500, 99.8000],
+            zoom: 6,
+            dates: `7–11 februarie 2027`,
+            nights: `4 nopți la mare`,
+            transport: `Zbor Penang → Langkawi (35–40 min)`,
+            focus: `Junglă, mangrove și plaje`,
+            summary: `Patru nopți liniștite printre cele 99 de insule tropicale din Marea Andaman: telecabină peste păduri seculare, safari cu barca printre mangrove și apusuri pe nisip alb.`,
+            sights: [
+              `Telecabina SkyCab (708 m) și podul suspendat SkyBridge`,
+              `Cascada Seven Wells (Telaga Tujuh)`,
+              `Parcul Kilim Geoforest și plaja Tanjung Rhu`,
+              `Lacul Dayang Bunting și apusurile de pe Pantai Cenang`
+            ]
+          },
+          {
+            id: `klia`,
+            short: `5. Întoarcerea la KLIA`,
+            badge: `Etapa 5 · Final`,
+            name: `Kuala Lumpur și zborul spre casă`,
+            coords: [2.7456, 101.7072],
+            zoom: 6,
+            dates: `11–12 februarie 2027`,
+            nights: `1 noapte lângă aeroportul KLIA`,
+            transport: `Zbor Langkawi → KLIA · Plecare 12 feb`,
+            focus: `Cină de rămas-bun și confort`,
+            summary: `Revenire comodă de pe insule înaintea zborului matinal. Dacă aterizăm devreme, vizităm templul Thean Hou și luăm cina de rămas-bun în Kuala Lumpur, apoi dormim lângă terminal.`,
+            sights: [
+              `Templul Thean Hou cu panoramă asupra sudului capitalei`,
+              `Cină de rămas-bun în oraș (în funcție de orarul de zbor)`,
+              `Cazare practică lângă KLIA pentru zborul din dimineața de 12 februarie`
+            ]
+          }
+        ],
+        programSection: {
+          kicker: `Program pe zile`,
+          titleHtml: `Nouă zile de la zgârie-nori la <em>canalele de mangrove</em>`,
+          lede: `Un ritm echilibrat: începem cu energia orașelor și apogeul Anului Nou Chinezesc în Penang, apoi continuăm cu patru nopți relaxante pe insulă și o zi liberă la mijloc.`,
+          filters: {
+            all: `Toate cele 9 zile`,
+            kl: `Kuala Lumpur`,
+            penang: `Penang și Anul Nou`,
+            langkawi: `Langkawi`
+          }
+        },
+        days: [
+          {
+            dayNum: 1,
+            date: `4 februarie · joi`,
+            region: `kl`,
+            overnight: `Cazare: Kuala Lumpur`,
+            highlight: false,
+            title: `Prima întâlnire cu orașul contrastelor`,
+            desc: `Sosire dimineața în Kuala Lumpur (~09:00). Lăsăm bagajele și, dacă avem energie după zbor, vizităm Peșterile Batu cu cele 272 de trepte colorate. După-amiază descoperim centrul istoric și Chinatown, iar seara ne plimbăm sub Turnurile Petronas (452 m) și cinăm pe străzile gastronomice.`,
+            tags: [`Sosire ~09:00`, `Peșterile Batu`, `Petronas 452 m`, `Street food`]
+          },
+          {
+            dayNum: 2,
+            date: `5 februarie · vin`,
+            region: `penang`,
+            overnight: `Cazare: George Town, Penang`,
+            highlight: false,
+            title: `Cu trenul rapid ETS și feribotul spre Penang`,
+            desc: `Călătorie cu trenul electric modern KTMB ETS până la Butterworth, urmată de traversarea cu feribotul spre George Town. Ne cazăm în cartierul UNESCO, explorăm arta stradală și casele coloniale, și luăm cina în ajunul Anului Nou Chinezesc sub șiragurile de felinare roșii.`,
+            tags: [`Tren KTMB ETS`, `Feribot Penang`, `Cartier UNESCO`, `Ajunul CNY`]
+          },
+          {
+            dayNum: 3,
+            date: `6 februarie · sâm`,
+            region: `penang`,
+            overnight: `Cazare: George Town, Penang`,
+            highlight: true,
+            title: `Anul Nou Chinezesc al Caprei de Foc în George Town`,
+            desc: `Ziua de vârf a expediției! Dimineața pe Strada Armenească, prin cartierele clanurilor chinezești și pe pontoanele de lemn Clan Jetties construite pe piloni. Atmosferă de sărbătoare și dansuri ale leilor (programul local se confirmă la fața locului). Seara vizităm templul Kek Lok Si împodobit cu mii de lumini (marele festival stradal Penang Miaohui are loc pe 14 februarie, după plecarea noastră).`,
+            tags: [`Anul Nou Chinezesc`, `Clan Jetties`, `Templul Kek Lok Si`, `Capra de Foc`]
+          },
+          {
+            dayNum: 4,
+            date: `7 februarie · dum`,
+            region: `langkawi`,
+            overnight: `Cazare: Langkawi`,
+            highlight: false,
+            title: `Zbor spre Langkawi și primul apus tropical`,
+            desc: `Un zbor scurt de doar 35–40 de minute peste Marea Andaman din Penang spre Langkawi. Cazare pe coastă, prima baie în apele calde (+28°C) și primul apus liniștit pe plajă.`,
+            tags: [`Zbor 35–40 min`, `Marea Andaman`, `Plajă și apus`]
+          },
+          {
+            dayNum: 5,
+            date: `8 februarie · lun`,
+            region: `langkawi`,
+            overnight: `Cazare: Langkawi`,
+            highlight: false,
+            title: `Deasupra junglei: SkyCab și SkyBridge`,
+            desc: `Prima parte a zilei în munții Machinchang. Urcăm cu telecabina SkyCab până la 708 metri, traversăm celebrul pod suspendat SkyBridge deasupra coroanelor pădurii și, opțional, ne răcorim la cascada Seven Wells (Telaga Tujuh). După-amiază, relaxare la plajă.`,
+            tags: [`SkyCab 708 m`, `Podul SkyBridge`, `Seven Wells`, `Junglă`]
+          },
+          {
+            dayNum: 6,
+            date: `9 februarie · mar`,
+            region: `langkawi`,
+            overnight: `Cazare: Langkawi`,
+            highlight: false,
+            title: `Safari printre mangrove în Kilim și plaja Tanjung Rhu`,
+            desc: `Dimineața pornim cu barca prin geoparcul UNESCO Kilim Geoforest Park: canale de mangrove, stânci calcaroase de până la 550 de milioane de ani, peșteri, vulturi și macaci. Restul zilei îl petrecem pe nisipul fin al plajei Tanjung Rhu.`,
+            tags: [`Kilim Geopark`, `Mangrove`, `Peșteri și faună`, `Tanjung Rhu`]
+          },
+          {
+            dayNum: 7,
+            date: `10 februarie · mie`,
+            region: `langkawi`,
+            overnight: `Cazare: Langkawi`,
+            highlight: false,
+            title: `Arhipelagul de insule sau zi liberă sub palmieri`,
+            desc: `Zi liberă la mijlocul șederii pe insulă. Puteți rămâne la plajă și spa, sau puteți opta pentru o excursie pe apă spre insulele sudice și lacul cu apă dulce Dayang Bunting, cu înot și croazieră la apus.`,
+            tags: [`Zi liberă`, `Lacul Dayang Bunting`, `Croazieră`, `Apus`]
+          },
+          {
+            dayNum: 8,
+            date: `11 februarie · joi`,
+            region: `kl`,
+            overnight: `Cazare: lângă KLIA`,
+            highlight: false,
+            title: `Întoarcerea în Kuala Lumpur și cina de rămas-bun`,
+            desc: `Dimineață relaxată la mare, apoi zbor înapoi spre Kuala Lumpur și cazare lângă aeroportul KLIA pentru un plecat fără stres a doua zi. Dacă aterizăm suficient de devreme, mergem în oraș la templul Thean Hou și la cina de rămas-bun.`,
+            tags: [`Zbor spre KLIA`, `Templul Thean Hou`, `Cină festivă`]
+          },
+          {
+            dayNum: 9,
+            date: `12 februarie · vin`,
+            region: `kl`,
+            overnight: `Zbor spre casă`,
+            highlight: false,
+            title: `Transfer matinal la KLIA și zborul de întoarcere`,
+            desc: `Încheiere liniștită a călătoriei: transfer rapid de la hotel la terminalul aeroportului internațional KLIA și îmbarcare spre casă cu batik, condimente și amintiri tropicale.`,
+            tags: [`Zbor matinal`, `Terminal KLIA`, `La revedere`]
+          }
+        ],
+        cnySection: {
+          kicker: `Evenimentul central · 6 februarie 2027`,
+          titleHtml: `Anul Nou Chinezesc în <em>George Town</em>`,
+          lede: `De ce să nu sărbătorim Anul Nou de două ori? Pe 6 februarie 2027 începe Anul Caprei de Foc. Ajungem în Penang chiar în ajun pentru a trăi atât pregătirile, cât și prima zi de sărbătoare.`,
+          tabs: [
+            {
+              id: `why`,
+              label: `De ce Malaezia`,
+              title: `Tradiții păstrate nealterat`,
+              body: `Aproximativ 27% din populația Malaeziei este de origine chineză, iar această comunitate a păstrat tradițiile, templele și dialectele clasice fără întreruperile Revoluției Culturale. În George Town, sărbătoarea este vie și autentică — familii reale care se reunesc și își deschid casele istorice.`,
+              note: `Sfat: în seara de 5 februarie multe magazine se închid devreme pentru cina în familie — străzile cu felinare prind viață după apus`
+            },
+            {
+              id: `symbols`,
+              label: `Felinare și lei`,
+              title: `Felinarele roșii, dansul leilor și ang pow`,
+              body: `Roșul simbolizează norocul, protecția și energia vitală. Mii de felinare luminează arcadele vechi, iar dansurile acrobatic-ritmice ale leilor chinezești, în sunet de tobe și talgere, aduc prosperitate caselor și prăvăliilor. Cei tineri primesc plicuri roșii cu bani («ang pow»), un obicei adoptat de toate comunitățile țării.`,
+              note: `Dansurile leilor apar la casele clanurilor și în piețe — orarele exacte se anunță local`
+            },
+            {
+              id: `georgetown`,
+              label: `George Town & Kek Lok Si`,
+              title: `Clan Jetties și luminile din Kek Lok Si`,
+              body: `Centrul pietonal al orașului George Town îmbină Strada Armenească, conacele negustorilor și satele pe piloni de lemn Clan Jetties întinse deasupra apei. Pe dealul Air Itam se înalță impresionantul complex budist Kek Lok Si, împodobit în serile de Anul Nou cu mii de felinare strălucitoare.`,
+              note: `Notă: marele festival stradal Penang Miaohui are loc pe 14 februarie 2027, după plecarea noastră`
+            },
+            {
+              id: `goat`,
+              label: `Capra de Foc`,
+              title: `6 februarie 2027 — Anul Caprei de Foc`,
+              body: `Începutul tradițional al primăverii (Li Chun) cade pe 4 februarie, iar pe 6 februarie 2027 începe Anul Nou Lunar sub semnul Caprei de Foc. În zodiacul chinezesc, Capra simbolizează armonia, creativitatea și căldura căminului, iar elementul Foc aduce vitalitate și curaj pentru noi începuturi.`,
+              note: `Un început memorabil de an lunar sub felinarele din Penang`
+            }
+          ],
+          highlights: [
+            {
+              title: `Satele pe piloni Clan Jetties`,
+              body: `Pontoane istorice din lemn ale clanurilor chinezești (Chew, Tan, Lim) deasupra strâmtorii. În dimineața de Anul Nou, altarele familiale și inscripțiile roșii de la intrări dezvăluie sufletul vechiului Penang.`
+            },
+            {
+              title: `Pregătirile din familii`,
+              body: `Casele se curăță dinainte pentru a alunga ghinionul, se pregătesc mandarine (simbol al aurului), tarte cu ananas și salata festivă a prosperității (yee sang), împărțită la masa de reuniune.`
+            },
+            {
+              title: `Tradiția «Open House»`,
+              body: `La marile sărbători din Malaezia — Anul Nou Chinezesc, Hari Raya sau Deepavali — localnicii practică ospitalitatea «Open House», invitând prieteni și vecini de toate credințele la masă.`
+            }
+          ]
+        },
+        langkawiSection: {
+          kicker: `Arhipelagul tropical · 7–11 februarie`,
+          titleHtml: `Langkawi: <em>550 milioane de ani</em> de istorie și mare`,
+          lede: `Primul geoparc global UNESCO din Asia de Sud-Est: un arhipelag de 99 de insule (104 la reflux) în Marea Andaman, acoperit de păduri tropicale vechi de 10 milioane de ani.`,
+          tabs: [
+            {
+              id: `mountains`,
+              label: `Munți și SkyBridge`,
+              tag: `Altitudine 708 m`,
+              title: `Deasupra coroanelor pădurii seculare`,
+              body: `Telecabina SkyCab urcă pe muntele Machinchang până la 708 metri, conectându-se cu podul curbat SkyBridge suspendat peste hăul verde al junglei. În diminețile senine se zărește Thailanda la orizont, iar la poale vă așteaptă cascada Seven Wells (Telaga Tujuh).`,
+              bullets: [
+                `Urcare cu telecabina SkyCab și plimbare pe SkyBridge`,
+                `Bazinele naturale ale cascadei Seven Wells`,
+                `Recomandat dimineața devreme pentru vizibilitate maximă`
+              ]
+            },
+            {
+              id: `mangroves`,
+              label: `Safari prin mangrove`,
+              tag: `Geoparc UNESCO`,
+              title: `Kilim Geoforest Park și stânci milenare`,
+              body: `Canalele liniștite șerpuiesc printre pereți verticali de calcar, peșteri cu lilieci, vulturi de mare și macaci. Pe traseul Kubang Badak BioGeo Trail se pot vedea fosile de trilobiți vechi de 550 milioane de ani și vechi cuptoare siameze de cărbune.`,
+              bullets: [
+                `Excursie cu barca prin labirintul de mangrove și peșteri`,
+                `Traseul Kubang Badak și ferma locală de stridii`,
+                `Relaxare pe nisipul alb al plajei Tanjung Rhu`
+              ]
+            },
+            {
+              id: `islands`,
+              label: `Croaziere printre insule`,
+              tag: `99–104 insule`,
+              title: `Lacul Dayang Bunting și apusuri pe mare`,
+              body: `Bărcile explorează insulele sudice ale arhipelagului, cu oprire la lacul cu apă dulce Dayang Bunting, ascuns între stânci împădurite chiar în mijlocul mării. Spre seară, catamaranele ies în larg sub cerul aprins al apusului.`,
+              bullets: [
+                `Înot în lacul dulce Dayang Bunting`,
+                `Opțiune de barcă privată sau croazieră la apus`,
+                `Plaje variate, de la animata Pantai Cenang la liniștita Datai Bay`
+              ]
+            }
+          ],
+          ramadanTitle: `Începutul estimat al Ramadanului (~8 feb 2027) și piețele de seară`,
+          ramadanBody: `Potrivit calendarului astronomic, luna sfântă a Ramadanului începe în jur de 8 februarie 2027 — chiar în timpul șederii noastre în Langkawi. Pentru vizitatori, restaurantele din stațiuni și localurile chinezești rămân deschise ziua, iar la apus se deschid bazaruri gastronomice vibrante și piețele nocturne itinerante (pasar malam, inclusiv în Ayer Hangat). Este politicos să evităm consumul ostensibil de alimente în public pe timpul zilei în zonele tradiționale.`,
+          dutyfreeTitle: `Insulă duty-free și mobilitate ușoară`,
+          dutyfreeBody: `Langkawi este zonă scutită de taxe (duty-free), apreciată pentru ciocolată, cafea și cumpărături în Kuah sau Pantai Cenang. Insula principală măsoară doar 25 × 40 km, iar drumurile bune fac orice plajă accesibilă în 15–35 de minute cu Grab.`,
+          day10Kicker: `Personalizare · 10 februarie (Zi liberă)`,
+          day10Heading: `Alegeți scenariul preferat pentru ziua liberă`,
+          day10Sub: `Opțiunea se salvează în ghid și se adaugă automat în textul cererii de mai jos.`,
+          day10Options: [
+            { id: `beach`, title: `Plajă și relaxare spa`, desc: `Dimineață leneșă la Marea Andaman pe Pantai Tengah sau Tanjung Rhu, masaj și cină la apus.` },
+            { id: `island`, title: `Turul insulelor și lacul Dayang Bunting`, desc: `Excursie matinală cu barca prin arhipelagul sudic, înot în lacul dulce și lagune ascunse.` },
+            { id: `sunset`, title: `Croazieră la apus și shopping în Kuah`, desc: `După-amiază la magazinele duty-free din Kuah, urmată de o ieșire cu catamaranul la apus.` }
+          ]
+        },
+        foodSection: {
+          kicker: `Aromele a trei culturi`,
+          titleHtml: `Bucătăria malaeză, chineză, indiană și <em>Nyonya</em>`,
+          lede: `De la faimoasele tarabe stradale din George Town și cafenelele kopitiam până la fructele de mare proaspete și piețele de noapte din Langkawi.`,
+          filters: {
+            all: `Tot meniul`,
+            penang: `Street food Penang`,
+            seafood: `Fructe de mare și piețe`,
+            drinks: `Cafea, ceai și fructe`
+          },
+          dishes: [
+            { cat: `penang`, region: `George Town · Hawker`, name: `Char Kway Teow`, desc: `Tăiței lați de orez sotați la foc iute în wok cu creveți, ou, muguri de fasole și aromă inconfundabilă de jar — emblema culinară a Penangului.` },
+            { cat: `penang`, region: `Penang · Peranakan`, name: `Penang Assam Laksa`, desc: `Supă acrișor-picantă de macrou cu tamarind, mentă și floare de ghimbir peste tăiței de orez — total diferită de variantele din alte regiuni.` },
+            { cat: `penang`, region: `Tradiție Mamak`, name: `Nasi Kandar și Roti Canai`, desc: `Lipii crocante roti canai cu curry dhal la micul dejun și orez aburind servit cu sosuri bogate de curry în restaurantele istorice.` },
+            { cat: `penang`, region: `Clasicul național`, name: `Nasi Lemak`, desc: `Orez parfumat gătit în lapte de cocos, alături de pastă iute sambal, hamsii crocante ikan bilis, arahide, castravete și ou.` },
+            { cat: `seafood`, region: `Langkawi · Coastă`, name: `Stridii cu sambal și crab picant`, desc: `Stridii proaspete de la fermele locale de lângă Kubang Badak, creveți uriași și crab în sos chili dulce-picant pe malul mării.` },
+            { cat: `seafood`, region: `Piețe de noapte · Pasar Malam`, name: `Satay, murtabak și bazaruri`, desc: `Frigărui satay pe cărbuni cu sos de arahide și zeci de preparate tradiționale la pachet («bungkus») pe piețele de seară din Langkawi.` },
+            { cat: `drinks`, region: `Kopitiam · Băutura națională`, name: `Teh Tarik și Kopi local`, desc: `Ceai negru «tras» cu lapte condensat și cafea malaeziană intensă. Cereți «kurang manis» (mai puțin zahăr) sau «teh o» (fără lapte).` },
+            { cat: `drinks`, region: `Sezon tropical`, name: `Mango, rambutan și regula durianului`, desc: `Fructe tropicale proaspete și soya cincau (lapte de soia cu jeleu negru). Atenție: introducerea durianului în hoteluri este strict interzisă din cauza mirosului.` }
+          ],
+          etiquette: [
+            { title: `Halal și opțiuni vegetariene`, body: `Localurile malaeze sunt certificate halal (JAKIM). Restaurantele budiste chinezești și cele indiene oferă preparate vegetariene excelente — verificați însă să nu conțină pastă de creveți (belacan).` },
+            { title: `Eticheta la masă`, body: `Cel mai des se mănâncă cu furculița în mâna stângă și lingura în dreapta. Dacă mâncați cu mâna preparate malaeze sau indiene, folosiți exclusiv mâna dreaptă. Nu înfigeți bețișoarele vertical în orez.` },
+            { title: `Apă, gheață și bacșiș`, body: `Igiena este bună, dar la tarabele stradale preferați apa îmbuteliată. Restaurantele adaugă de obicei 10% serviciu + 6% taxe («++»), astfel încât bacșișul nu este obligatoriu.` }
+          ]
+        },
+        practicalSection: {
+          kicker: `Pregătirea călătoriei`,
+          titleHtml: `Informații practice și <em>listă de verificare</em>`,
+          lede: `Regulile de intrare MDAC, sezonul uscat pe coasta de vest, plăți, conectivitate și un convertor interactiv pentru ringgitul malaezian (MYR).`,
+          cards: [
+            {
+              alert: true,
+              icon: `file-check-2`,
+              title: `Pașaport și cardul digital MDAC (gratuit)`,
+              body: `Pașaportul trebuie să fie valabil cel puțin 6 luni la intrare. Cu maximum 3 zile (72 de ore) înainte de sosire, toți vizitatorii străini trebuie să completeze gratuit formularul Malaysia Digital Arrival Card (MDAC) exclusiv pe site-ul oficial imi.gov.my — evitați site-urile frauduloase care cer taxe. Pe aeroportul KLIA sunt disponibile porți automate (autogates).`
+            },
+            {
+              alert: false,
+              icon: `sun`,
+              title: `Vreme, vestimentație și prize`,
+              body: `Începutul lui februarie este plin sezon uscat pe coasta de vest (Penang și Langkawi): 26–33°C, apa mării +28°C, cu posibile averse scurte. Luați haine lejere plus articole care acoperă umerii și genunchii pentru Peșterile Batu și temple, dar și un pulover subțire pentru aerul condiționat foarte rece din trenurile ETS. Prizele sunt de tip britanic Type G (240V, 50Hz).`
+            },
+            {
+              alert: false,
+              icon: `credit-card`,
+              title: `Bani, carduri și plăți QR`,
+              body: `Moneda este ringgitul malaezian (RM / MYR). Cardurile cu cip Visa/Mastercard sunt acceptate larg, iar turiștii pot folosi aplicația Touch 'n Go eWallet (comision ~2,6%) pentru codurile QR DuitNow. Păstrați numerar pentru piețe; evitați bancomatele Euronet și refuzați conversia dinamică în moneda de acasă.`
+            },
+            {
+              alert: false,
+              icon: `smartphone`,
+              title: `Internet, Grab și numere utile`,
+              body: `Instalați din timp aplicațiile Grab (transport și livrări) și WhatsApp — mijlocul principal de contact pentru hoteluri și ghizi. Cartele SIM turistice (ex. U-Mobile ~RM 25–35 pentru 40 GB) se găsesc ușor la aeroport sau 7-Eleven. Urgențe: 999. În Langkawi: spital 04 966 3333, poliție 04 966 6222, birou turism 04 966 7789.`
+            }
+          ],
+          convKicker: `Calculator de buget`,
+          convTitle: `Convertor Ringgit Malaezian (MYR)`,
+          convInputLabel: `Sumă în ringgiți malaezieni (RM / MYR)`,
+          presets: {
+            hawker: `RM 10 · Masă street food`,
+            grab: `RM 15 · Cursă Grab`,
+            train: `RM 65 · Tren ETS`,
+            day: `RM 150 · Buget zilnic`
+          },
+          rubLabel: `RUB (estimativ ~23.8 ₽/RM)`,
+          ronLabel: `RON (estimativ ~1.10 lei/RM)`,
+          convNote: `Cursuri de referință: 1 USD ≈ RM 4.10, 1 EUR ≈ RM 4.50 (Wikivoyage, nov. 2026); RUB și RON sunt echivalente orientative.`,
+          chkKicker: `Salvare automată`,
+          chkTitle: `Listă de pregătire înainte de zbor`,
+          chkReset: `Resetează lista`,
+          chkResetConfirm: `Apăsați din nou pentru confirmare`,
+          checklist: [
+            `Verificarea valabilității pașaportului (minim 6 luni după 12.02.2027)`,
+            `Completarea gratuită a MDAC pe imi.gov.my cu 72h înainte de sosire`,
+            `Încheierea asigurării medicale de călătorie`,
+            `Instalarea aplicațiilor Grab și WhatsApp pe telefon`,
+            `Pregătirea cardului cu cip Visa/Mastercard și a numerarului USD/EUR`,
+            `Adăugarea adaptorului pentru priză britanică Type G (3 pini)`,
+            `Împachetarea unei eșarfe/haine decente pentru temple și Peșterile Batu`,
+            `Adăugarea unui pulover ușor pentru trenurile ETS cu aer condiționat`
+          ]
+        },
+        inquirySection: {
+          kicker: `Participare`,
+          titleHtml: `Mesaj pregătit pentru <em>organizador / înscriere</em>`,
+          desc: `Copiați mesajul în limba dorită — preferința aleasă pentru ziua liberă din Langkawi este inclusă automat dacă ați selectat una.`,
+          baseMsg: `Bună ziua! Sunt interesat(ă) de călătoria în Malaezia din perioada 4–12 februarie 2027. Aș dori să aflu mai multe detalii și condițiile de participare.`,
+          prefPrefix: ` Pentru ziua liberă din Langkawi (10 februarie), prefer opțiunea: `,
+          copyBtn: `Copiază cererea`,
+          copied: `Mesajul a fost copiat în clipboard.`,
+          cardLabel: `Rezumatul rutei`,
+          cardVal: `4–12.02.2027`,
+          cardBody: `Malaezia, 4–12 februarie 2027. Sărbătorim Anul Nou Chinezesc în George Town. Călătorim cu trenul de mare viteză. Urcăm deasupra junglei tropicale. Explorăm insulele Mării Andaman.`
+        },
+        footer: {
+          tagline: `Călătorie de autor culturală, gastronomică și naturală în Malaezia · 4–12 februarie 2027`,
+          sources: `Surse: TourismKL.com · VisitPenang.com · Naturally Langkawi (LADA) · Discover Langkawi · Wikivoyage Malaysia · Limite: Natural Earth (domeniu public)`
+        }
+      }
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let appState = {
+      lang: `ru`,
+      activeStop: `kl`,
+      dayFilter: `all`,
+      cnyTab: `why`,
+      lgkTab: `mountains`,
+      day10Choice: `beach`,
+      foodFilter: `all`,
+      checklist: [false, false, false, false, false, false, false, false]
+    };
+
+    let mapInstance = null;
+    let mapMarkers = {};
+    let mapLayers = { train: null, flight: null };
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Graceful fallback if host rejects
+        }
+      }
+    }
+
+    function readCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // LANGUAGE SWITCHER & FULL UI RENDER
+    // =========================================================================
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      appState.lang = lang;
+      document.documentElement.lang = lang;
+
+      ['ru', 'en', 'ro'].forEach(code => {
+        const btn = document.getElementById('lang-' + code);
+        if (btn) btn.setAttribute('aria-pressed', String(code === lang));
+      });
+
+      renderAll();
+      persistState();
+    }
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setElHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function renderAll() {
+      const t = I18N[appState.lang];
+      document.title = t.docTitle;
+
+      // Masthead & Nav
+      setElText('ui-brand-kicker', t.brandKicker);
+      setElText('ui-brand-title', t.brandTitle);
+      setElText('nav-route', t.nav.route);
+      setElText('nav-program', t.nav.program);
+      setElText('nav-cny', t.nav.cny);
+      setElText('nav-langkawi', t.nav.langkawi);
+      setElText('nav-food', t.nav.food);
+      setElText('nav-practical', t.nav.practical);
+
+      // Hero
+      setElText('hero-kicker', t.hero.kicker);
+      setElText('hero-badge', t.hero.badge);
+      setElHtml('hero-title', t.hero.titleHtml);
+      setElText('hero-lead', t.hero.lead);
+      setElText('hero-cta-primary-text', t.hero.ctaPrimary);
+      setElText('hero-cta-secondary-text', t.hero.ctaSecondary);
+      setElText('hero-art-caption', t.hero.artCaption);
+      setElText('hero-ornament', t.hero.ornament);
+
+      t.metrics.forEach((m, idx) => {
+        const n = idx + 1;
+        setElText('metric-' + n + '-label', m.label);
+        setElText('metric-' + n + '-val', m.val);
+        setElText('metric-' + n + '-sub', m.sub);
+      });
+
+      // Route Section
+      setElText('route-kicker', t.routeSection.kicker);
+      setElHtml('route-title', t.routeSection.titleHtml);
+      setElText('route-lede', t.routeSection.lede);
+      setElText('legend-train', t.routeSection.legendTrain);
+      setElText('legend-flight', t.routeSection.legendFlight);
+      setElText('map-attribution-note', t.routeSection.attribution);
+      setElText('lbl-dates', t.routeSection.lblDates);
+      setElText('lbl-nights', t.routeSection.lblNights);
+      setElText('lbl-transport', t.routeSection.lblTransport);
+      setElText('lbl-highlight', t.routeSection.lblHighlight);
+      setElText('lbl-sights', t.routeSection.lblSights);
+      setElText('nights-bar-title', t.routeSection.nightsTitle);
+      setElText('nights-bar-note', t.routeSection.nightsNote);
+      setElText('seg-kl', t.routeSection.segKl);
+      setElText('seg-penang', t.routeSection.segPenang);
+      setElText('seg-langkawi', t.routeSection.segLgk);
+      setElText('seg-klia', t.routeSection.segKlia);
+
+      renderStopPills();
+      renderActiveStopDossier();
+      updateMapPopupsLanguage();
+
+      // Program Section
+      setElText('program-kicker', t.programSection.kicker);
+      setElHtml('program-title', t.programSection.titleHtml);
+      setElText('program-lede', t.programSection.lede);
+      setElText('flt-all', t.programSection.filters.all);
+      setElText('flt-kl', t.programSection.filters.kl);
+      setElText('flt-penang', t.programSection.filters.penang);
+      setElText('flt-langkawi', t.programSection.filters.langkawi);
+      renderItinerary();
+
+      // CNY Section
+      setElText('cny-kicker', t.cnySection.kicker);
+      setElHtml('cny-title', t.cnySection.titleHtml);
+      setElText('cny-lede', t.cnySection.lede);
+      renderCnySection();
+
+      // Langkawi Section
+      setElText('langkawi-kicker', t.langkawiSection.kicker);
+      setElHtml('langkawi-title', t.langkawiSection.titleHtml);
+      setElText('langkawi-lede', t.langkawiSection.lede);
+      renderLangkawiSection();
+
+      // Gastronomy Section
+      setElText('food-kicker', t.foodSection.kicker);
+      setElHtml('food-title', t.foodSection.titleHtml);
+      setElText('food-lede', t.foodSection.lede);
+      setElText('food-flt-all', t.foodSection.filters.all);
+      setElText('food-flt-penang', t.foodSection.filters.penang);
+      setElText('food-flt-seafood', t.foodSection.filters.seafood);
+      setElText('food-flt-drinks', t.foodSection.filters.drinks);
+      renderFoodSection();
+
+      // Practical Section
+      setElText('prac-kicker', t.practicalSection.kicker);
+      setElHtml('prac-title', t.practicalSection.titleHtml);
+      setElText('prac-lede', t.practicalSection.lede);
+      renderPracticalCards();
+
+      setElText('conv-kicker', t.practicalSection.convKicker);
+      setElText('conv-title', t.practicalSection.convTitle);
+      setElText('conv-input-label', t.practicalSection.convInputLabel);
+      setElText('preset-hawker', t.practicalSection.presets.hawker);
+      setElText('preset-grab', t.practicalSection.presets.grab);
+      setElText('preset-train', t.practicalSection.presets.train);
+      setElText('preset-day', t.practicalSection.presets.day);
+      setElText('lbl-rub-rate', t.practicalSection.rubLabel);
+      setElText('lbl-ron-rate', t.practicalSection.ronLabel);
+      setElText('conv-note', t.practicalSection.convNote);
+      updateCurrency();
+
+      setElText('chk-kicker', t.practicalSection.chkKicker);
+      setElText('chk-title', t.practicalSection.chkTitle);
+      const resetBtn = document.getElementById('chk-reset-btn');
+      if (resetBtn) {
+        resetBtn.dataset.armed = 'false';
+        resetBtn.textContent = t.practicalSection.chkReset;
+      }
+      renderChecklist();
+
+      // Inquiry & Footer
+      setElText('inq-kicker', t.inquirySection.kicker);
+      setElHtml('inq-title', t.inquirySection.titleHtml);
+      setElText('inq-desc', t.inquirySection.desc);
+      setElText('inq-copy-text', t.inquirySection.copyBtn);
+      setElText('inq-card-label', t.inquirySection.cardLabel);
+      setElText('inq-card-val', t.inquirySection.cardVal);
+      setElText('inq-card-body', t.inquirySection.cardBody);
+      setElText('copy-feedback', ``);
+      renderInquiryPreview();
+
+      setElText('footer-tagline', t.footer.tagline);
+      setElText('footer-sources', t.footer.sources);
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // ROUTE MAP (LEAFLET + NATURAL EARTH 50m VECTOR TOPOJSON)
+    // =========================================================================
+    function initMap() {
+      const container = document.getElementById('route-map');
+      if (!container || typeof L === 'undefined') return;
+
+      const primary = readCssVar('--primary');
+      const tertiary = readCssVar('--tertiary');
+      const onPrimary = readCssVar('--on-primary');
+      const mapLand = readCssVar('--map-land');
+      const mapMalaysia = readCssVar('--map-malaysia');
+      const mapBorder = readCssVar('--map-border');
+
+      mapInstance = L.map('route-map', {
+        center: [4.85, 100.75],
+        zoom: 6,
+        minZoom: 5,
+        maxZoom: 8,
+        scrollWheelZoom: false
+      });
+
+      mapInstance.attributionControl.setPrefix(false);
+      mapInstance.attributionControl.addAttribution('Boundaries: Natural Earth (public domain)');
+
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')
+        .then(r => r.json())
+        .then(topo => {
+          if (!mapInstance || typeof topojson === 'undefined') return;
+          const geo = topojson.feature(topo, topo.objects.countries);
+
+          L.geoJSON(geo, {
+            style: function (feature) {
+              const isMy = feature && feature.properties && feature.properties.name === 'Malaysia';
+              return {
+                fillColor: isMy ? mapMalaysia : mapLand,
+                fillOpacity: 1,
+                color: mapBorder,
+                weight: isMy ? 1.2 : 0.8
+              };
+            }
+          }).addTo(mapInstance);
+
+          // Route Polylines: KL -> Butterworth -> George Town (Overland ETS + Ferry)
+          const stops = I18N[appState.lang].stops;
+          const kl = stops[0].coords;
+          const bw = stops[1].coords;
+          const gt = stops[2].coords;
+          const lgk = stops[3].coords;
+          const klia = stops[4].coords;
+
+          mapLayers.train = L.polyline([kl, bw, gt], {
+            color: primary,
+            weight: 3.5,
+            opacity: 0.9
+          }).addTo(mapInstance);
+
+          mapLayers.flight = L.polyline([gt, lgk, klia], {
+            color: tertiary,
+            weight: 3,
+            dashArray: '7 6',
+            opacity: 0.9
+          }).addTo(mapInstance);
+
+          // Stop Markers
+          stops.forEach((stop, index) => {
+            const isMain = index === 0 || index === 2 || index === 3;
+            const marker = L.circleMarker(stop.coords, {
+              radius: isMain ? 9 : 7,
+              color: onPrimary,
+              weight: 2.5,
+              fillColor: index === 3 ? tertiary : primary,
+              fillOpacity: 1
+            }).addTo(mapInstance);
+
+            marker.bindPopup(`<strong>${stop.name}</strong><br>${stop.dates}`);
+            marker.on('click', function () {
+              selectStop(stop.id, false);
+            });
+            mapMarkers[stop.id] = marker;
+          });
+
+          const allBounds = L.latLngBounds([kl, bw, gt, lgk, klia]);
+          mapInstance.fitBounds(allBounds, { padding: [36, 36] });
+          mapInstance.invalidateSize();
+        })
+        .catch(() => {
+          // If offline in restricted environment, map container remains crisp with route markers
+          const stops = I18N[appState.lang].stops;
+          const boundsPts = stops.map(s => s.coords);
+          L.polyline(boundsPts.slice(0, 3), { color: primary, weight: 3.5 }).addTo(mapInstance);
+          L.polyline(boundsPts.slice(2), { color: tertiary, weight: 3, dashArray: '7 6' }).addTo(mapInstance);
+          stops.forEach(s => {
+            const m = L.circleMarker(s.coords, {
+              radius: 8, color: onPrimary, weight: 2, fillColor: primary, fillOpacity: 1
+            }).addTo(mapInstance);
+            m.bindPopup(`<strong>${s.name}</strong>`);
+            m.on('click', function () { selectStop(s.id, false); });
+            mapMarkers[s.id] = m;
+          });
+          mapInstance.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36] });
+          mapInstance.invalidateSize();
+        });
+    }
+
+    function updateMapPopupsLanguage() {
+      const stops = I18N[appState.lang].stops;
+      stops.forEach(s => {
+        if (mapMarkers[s.id]) {
+          mapMarkers[s.id].setPopupContent(`<strong>${s.name}</strong><br>${s.dates}`);
+        }
+      });
+    }
+
+    function renderStopPills() {
+      const container = document.getElementById('stop-pills');
+      if (!container) return;
+      const stops = I18N[appState.lang].stops;
+      container.innerHTML = stops.map(s => `
+        <button type="button" class="stop-pill" role="tab"
+          aria-selected="${s.id === appState.activeStop}"
+          onclick="selectStop('${s.id}', true)">${s.short}</button>
+      `).join('');
+    }
+
+    function renderActiveStopDossier() {
+      const stops = I18N[appState.lang].stops;
+      const stop = stops.find(s => s.id === appState.activeStop) || stops[0];
+
+      setElText('stop-badge', stop.badge);
+      setElText('stop-name', stop.name);
+      setElText('stop-summary', stop.summary);
+      setElText('stop-dates', stop.dates);
+      setElText('stop-nights', stop.nights);
+      setElText('stop-transport', stop.transport);
+      setElText('stop-focus', stop.focus);
+
+      const sightsEl = document.getElementById('stop-sights');
+      if (sightsEl) {
+        sightsEl.innerHTML = stop.sights.map(item => `<li>${item}</li>`).join('');
+      }
+    }
+
+    function selectStop(stopId, flyToMarker) {
+      appState.activeStop = stopId;
+      renderStopPills();
+      renderActiveStopDossier();
+
+      const stop = I18N[appState.lang].stops.find(s => s.id === stopId);
+      if (stop && mapInstance) {
+        if (flyToMarker) {
+          mapInstance.flyTo(stop.coords, 6, { duration: 0.7 });
+        }
+        if (mapMarkers[stopId]) {
+          mapMarkers[stopId].openPopup();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9-DAY ITINERARY
+    // =========================================================================
+    function filterDays(region) {
+      appState.dayFilter = region;
+      ['all', 'kl', 'penang', 'langkawi'].forEach(key => {
+        const btn = document.getElementById('flt-' + key);
+        if (btn) btn.setAttribute('aria-pressed', String(key === region));
+      });
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById('itinerary-list');
+      if (!container) return;
+      const days = I18N[appState.lang].days;
+      const filtered = appState.dayFilter === 'all'
+        ? days
+        : days.filter(d => d.region === appState.dayFilter);
+
+      container.innerHTML = filtered.map(d => `
+        <article class="day-card ${d.highlight ? 'day-card--highlight' : ''}">
+          <div class="day-card-top">
+            <span class="day-date">${d.date}</span>
+            <span class="day-overnight">${d.overnight}</span>
+          </div>
+          <h3 class="day-title">${d.title}</h3>
+          <p class="day-desc">${d.desc}</p>
+          <div class="day-tags">
+            ${d.tags.map(tag => `<span class="tag-chip">${tag}</span>`).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CHINESE NEW YEAR SECTION
+    // =========================================================================
+    function selectCnyTab(tabId) {
+      appState.cnyTab = tabId;
+      renderCnySection();
+    }
+
+    function renderCnySection() {
+      const sec = I18N[appState.lang].cnySection;
+      const tabsEl = document.getElementById('cny-tabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = sec.tabs.map(tb => `
+          <button type="button" class="topic-tab" role="tab"
+            aria-selected="${tb.id === appState.cnyTab}"
+            onclick="selectCnyTab('${tb.id}')">${tb.label}</button>
+        `).join('');
+      }
+
+      const active = sec.tabs.find(tb => tb.id === appState.cnyTab) || sec.tabs[0];
+      setElText('cny-active-title', active.title);
+      setElText('cny-active-body', active.body);
+      setElText('cny-active-note', active.note);
+
+      const factsEl = document.getElementById('cny-facts');
+      if (factsEl) {
+        factsEl.innerHTML = sec.highlights.map(f => `
+          <div class="fact-card">
+            <h3 class="fact-card-title">${f.title}</h3>
+            <p class="fact-card-body">${f.body}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // LANGKAWI SECTION & DAY 10 PREFERENCE
+    // =========================================================================
+    function selectLgkTab(tabId) {
+      appState.lgkTab = tabId;
+      renderLangkawiSection();
+    }
+
+    function selectDay10(choiceId) {
+      appState.day10Choice = choiceId;
+      renderLangkawiSection();
+      renderInquiryPreview();
+      persistState();
+    }
+
+    function renderLangkawiSection() {
+      const sec = I18N[appState.lang].langkawiSection;
+      const tabsEl = document.getElementById('langkawi-tabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = sec.tabs.map(tb => `
+          <button type="button" class="topic-tab topic-tab--emerald" role="tab"
+            aria-selected="${tb.id === appState.lgkTab}"
+            onclick="selectLgkTab('${tb.id}')">${tb.label}</button>
+        `).join('');
+      }
+
+      const active = sec.tabs.find(tb => tb.id === appState.lgkTab) || sec.tabs[0];
+      setElText('lgk-active-tag', active.tag);
+      setElText('lgk-active-title', active.title);
+      setElText('lgk-active-body', active.body);
+      const bulletsEl = document.getElementById('lgk-active-bullets');
+      if (bulletsEl) {
+        bulletsEl.innerHTML = active.bullets.map(b => `<li>${b}</li>`).join('');
+      }
+
+      setElText('lgk-ramadan-title', sec.ramadanTitle);
+      setElText('lgk-ramadan-body', sec.ramadanBody);
+      setElText('lgk-dutyfree-title', sec.dutyfreeTitle);
+      setElText('lgk-dutyfree-body', sec.dutyfreeBody);
+
+      setElText('day10-kicker', sec.day10Kicker);
+      setElText('day10-heading', sec.day10Heading);
+      setElText('day10-sub', sec.day10Sub);
+
+      const choicesEl = document.getElementById('day10-choices');
+      if (choicesEl) {
+        choicesEl.innerHTML = sec.day10Options.map(opt => `
+          <button type="button" class="choice-btn"
+            aria-pressed="${opt.id === appState.day10Choice}"
+            onclick="selectDay10('${opt.id}')">
+            <span class="choice-title">${opt.title}</span>
+            <span class="choice-desc">${opt.desc}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // GASTRONOMY SECTION
+    // =========================================================================
+    function filterFood(cat) {
+      appState.foodFilter = cat;
+      ['all', 'penang', 'seafood', 'drinks'].forEach(key => {
+        const btn = document.getElementById('food-flt-' + key);
+        if (btn) btn.setAttribute('aria-pressed', String(key === cat));
+      });
+      renderFoodSection();
+    }
+
+    function renderFoodSection() {
+      const sec = I18N[appState.lang].foodSection;
+      const grid = document.getElementById('dish-grid');
+      if (grid) {
+        const list = appState.foodFilter === 'all'
+          ? sec.dishes
+          : sec.dishes.filter(d => d.cat === appState.foodFilter);
+
+        grid.innerHTML = list.map(d => `
+          <article class="dish-card">
+            <span class="dish-region">${d.region}</span>
+            <h3 class="dish-name">${d.name}</h3>
+            <p class="dish-desc">${d.desc}</p>
+          </article>
+        `).join('');
+      }
+
+      const etiqEl = document.getElementById('etiquette-box');
+      if (etiqEl) {
+        etiqEl.innerHTML = sec.etiquette.map(e => `
+          <div>
+            <h3 class="fact-card-title" style="font-size: 1.2rem;">${e.title}</h3>
+            <p class="fact-card-body">${e.body}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // PRACTICAL CARDS, CURRENCY CONVERTER & CHECKLIST
+    // =========================================================================
+    function renderPracticalCards() {
+      const container = document.getElementById('practical-cards');
+      if (!container) return;
+      const cards = I18N[appState.lang].practicalSection.cards;
+      container.innerHTML = cards.map(c => `
+        <article class="info-card ${c.alert ? 'info-card--alert' : ''}">
+          <h3 class="info-card-title">
+            <i data-lucide="${c.icon}" width="20" height="20" aria-hidden="true"></i>
+            <span>${c.title}</span>
+          </h3>
+          <p style="margin: 0; color: var(--on-surface-variant); font-size: 0.94rem;">${c.body}</p>
+        </article>
+      `).join('');
+    }
+
+    function setMyrPreset(val) {
+      const inp = document.getElementById('myr-input');
+      if (inp) {
+        inp.value = val;
+        updateCurrency();
+      }
+    }
+
+    function updateCurrency() {
+      const inp = document.getElementById('myr-input');
+      const raw = inp ? parseFloat(inp.value) : 0;
+      const myr = isNaN(raw) || raw < 0 ? 0 : raw;
+
+      // Reference rates from Wikivoyage (Nov 2026): 1 USD ≈ RM 4.10, 1 EUR ≈ RM 4.50
+      const usd = myr / 4.10;
+      const eur = myr / 4.50;
+      const rub = myr * 23.8;
+      const ron = myr * 1.10;
+
+      setElText('out-usd', '$' + usd.toFixed(2));
+      setElText('out-eur', '€' + eur.toFixed(2));
+      setElText('out-rub', Math.round(rub).toLocaleString('ru-RU') + ' ₽');
+      setElText('out-ron', ron.toFixed(0) + ' lei');
+    }
+
+    function renderChecklist() {
+      const sec = I18N[appState.lang].practicalSection;
+      const container = document.getElementById('checklist-items');
+      if (!container) return;
+
+      container.innerHTML = sec.checklist.map((text, idx) => {
+        const done = Boolean(appState.checklist[idx]);
+        return `
+          <label class="check-row ${done ? 'is-done' : ''}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleCheckItem(${idx}, this.checked)">
+            <span class="check-text">${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      const doneCount = appState.checklist.filter(Boolean).length;
+      const total = sec.checklist.length;
+      setElText('chk-counter', `${doneCount} / ${total}`);
+      const fill = document.getElementById('chk-progress');
+      if (fill) {
+        fill.style.width = `${(doneCount / total) * 100}%`;
+      }
+    }
+
+    function toggleCheckItem(idx, checked) {
+      appState.checklist[idx] = Boolean(checked);
+      renderChecklist();
+      persistState();
+    }
+
+    function handleChecklistReset(btn) {
+      const sec = I18N[appState.lang].practicalSection;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = sec.chkResetConfirm;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = sec.chkReset;
+      appState.checklist = appState.checklist.map(() => false);
+      renderChecklist();
+      persistState();
+    }
+
+    // =========================================================================
+    // INQUIRY MESSAGE BUILDER & CLIPBOARD COPY
+    // =========================================================================
+    function getFullInquiryText() {
+      const t = I18N[appState.lang];
+      const opt = t.langkawiSection.day10Options.find(o => o.id === appState.day10Choice);
+      const suffix = opt ? `${t.inquirySection.prefPrefix}«${opt.title}».` : ``;
+      return `${t.inquirySection.baseMsg}${suffix}`;
+    }
+
+    function renderInquiryPreview() {
+      setElText('inquiry-preview', getFullInquiryText());
+    }
+
+    function copyInquiry() {
+      const text = getFullInquiryText();
+      const t = I18N[appState.lang];
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            setElText('copy-feedback', t.inquirySection.copied);
+          })
+          .catch(() => {
+            fallbackSelectPreview(t.inquirySection.copied);
+          });
+      } else {
+        fallbackSelectPreview(t.inquirySection.copied);
+      }
+    }
+
+    function fallbackSelectPreview(message) {
+      const el = document.getElementById('inquiry-preview');
+      if (el && window.getSelection && document.createRange) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try {
+          document.execCommand('copy');
+        } catch (e) {
+          // Selection remains highlighted for manual Ctrl+C
+        }
+      }
+      setElText('copy-feedback', message);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & STATE RESTORATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.lang && I18N[saved.lang]) appState.lang = saved.lang;
+            if (saved.day10Choice) appState.day10Choice = saved.day10Choice;
+            if (Array.isArray(saved.checklist) && saved.checklist.length === 8) {
+              appState.checklist = saved.checklist.map(Boolean);
+            }
+          }
+        } catch (e) {
+          // Ignore storage read error
+        }
+      }
+
+      document.documentElement.lang = appState.lang;
+      ['ru', 'en', 'ro'].forEach(code => {
+        const btn = document.getElementById('lang-' + code);
+        if (btn) btn.setAttribute('aria-pressed', String(code === appState.lang));
+      });
+
+      initMap();
+      renderAll();
+
+      window.addEventListener('resize', function () {
+        if (mapInstance) mapInstance.invalidateSize();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
