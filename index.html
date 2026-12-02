@@ -1827,6 +1827,18 @@
               </button>
               <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
             </div>
+<div id="organizer-contacts" style="margin-top:1.5rem;padding:1.25rem;border:1px solid var(--outline-variant);border-radius:var(--rounded-lg);background:var(--surface-card)">
+<h3 id="contact-heading" style="font-family:var(--font-headline);font-size:1.65rem;margin:0 0 .4rem">Связаться с организатором</h3>
+<p style="margin:0 0 1rem"><strong id="contact-name">Алексей Иванцов</strong> · Secret4Trip<br><a href="tel:+37379676487">+373 796 764 87</a><br><a href="mailto:wertikooo@gmail.com">wertikooo@gmail.com</a></p>
+<div style="display:flex;flex-wrap:wrap;gap:.65rem">
+<a class="btn-primary" id="contact-whatsapp" href="https://wa.me/37379676487" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+<a class="btn-secondary" href="https://t.me/+37379676487" target="_blank" rel="noopener noreferrer">Telegram</a>
+<a class="btn-secondary" href="viber://chat?number=%2B37379676487">Viber</a>
+<a class="btn-secondary" href="https://www.facebook.com/aivantov/" target="_blank" rel="noopener noreferrer">Facebook</a>
+<a class="btn-secondary" href="https://instagram.com/secret4trip" target="_blank" rel="noopener noreferrer">Instagram</a>
+<a class="btn-secondary" href="https://www.facebook.com/groups/secret4trip" target="_blank" rel="noopener noreferrer" id="contact-group">Группа Facebook</a>
+<a class="btn-secondary" href="https://www.kando.md" target="_blank" rel="noopener noreferrer" id="contact-web">Сайт</a>
+</div></div>
           </div>
 
           <div class="arch-card is-featured" style="text-align: left;">
@@ -3829,6 +3841,11 @@
 
     function renderInquiryPreview() {
       setElText('inquiry-preview', getFullInquiryText());
+      const contactLabels = {ru:['Связаться с организатором','Алексей Иванцов','Группа Facebook','Сайт'],en:['Contact the organizer','Alexei Ivantsov','Facebook group','Website'],ro:['Contactează organizatorul','Alexei Ivantsov','Grup Facebook','Site web']};
+      const labels = contactLabels[appState.lang] || contactLabels.ru;
+      ['contact-heading','contact-name','contact-group','contact-web'].forEach((id,i)=>setElText(id,labels[i]));
+      const wa = document.getElementById('contact-whatsapp');
+      if(wa) wa.href = 'https://wa.me/37379676487?text=' + encodeURIComponent(getFullInquiryText());
     }
 
     function copyInquiry() {
